@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MOROCCO CITY: NEXT GENERATION</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; background: #070b14;
+            font-family: 'Inter', sans-serif;
+            touch-action: none; user-select: none; color: #fff;
+        }
+        .font-gta { font-family: 'Rajdhani', sans-serif; letter-spacing: 0.08em; }
+        canvas { display: block; width: 100%; height: 100%; }
+        .glass {
+            background: rgba(10, 14, 24, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+        }
+        .gold-text { color: #f5c542; text-shadow: 0 2px 12px rgba(245, 197, 66, 0.45); }
+        .money-text { color: #4ade80; text-shadow: 0 2px 10px rgba(74, 222, 128, 0.45); }
+        .touch-btn {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1.5px solid rgba(255,255,255,0.28);
+            backdrop-filter: blur(6px);
+            border-radius: 9999px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 12px; color: #fff;
+            active:scale-95;
+        }
+        .touch-btn:active { background: rgba(245, 197, 66, 0.45); border-color: #f5c542; }
+    </style>
+</head>
+<body>
+    <!-- 3D Viewport -->
+    <div id="game-container" class="fixed inset-0 w-full h-full z-0"></div>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#070b14] p-6">
+        <div class="font-gta text-4xl sm:text-6xl font-bold gold-text tracking-widest mb-2 text-center">MOROCCO CITY</div>
+        <div class="text-xs sm:text-sm tracking-[0.35em] text-amber-200/80 uppercase mb-8">Next Generation</div>
+        <div class="w-64 sm:w-80 h-2 bg-white/10 rounded-full overflow-hidden border border-white/15 mb-3">
+            <div id="load-bar" class="h-full bg-gradient-to-r from-amber-500 via-yellow-300 to-emerald-400 w-0 transition-all duration-300"></div>
+        </div>
+        <div id="load-status" class="text-xs text-gray-400 tracking-wider uppercase">Generating Open World...</div>
+    </div>
+
+    <!-- Main Menu -->
+    <div id="main-menu" class="fixed inset-0 z-40 hidden flex-col justify-between p-6 sm:p-12 bg-gradient-to-r from-black/80 via-black/40 to-transparent">
+        <div class="max-w-lg my-auto">
+            <div class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold tracking-[0.25em] uppercase mb-3">Open World Action • 4K Ready</div>
+            <h1 class="font-gta text-5xl sm:text-7xl font-bold leading-none gold-text mb-1">MOROCCO CITY</h1>
+            <p class="font-gta text-xl sm:text-2xl text-white/90 tracking-[0.2em] uppercase mb-8">Next Generation</p>
+            <div class="flex flex-col gap-3 w-full max-w-xs">
+                <button id="btn-play" class="py-3.5 px-6 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-black font-gta text-xl font-bold tracking-widest uppercase hover:brightness-110 active:scale-95 transition cursor-pointer shadow-lg shadow-amber-500/25">Play Game</button>
+                <button id="btn-settings" class="py-3 px-6 rounded-xl glass hover:bg-white/15 font-gta text-lg font-semibold tracking-wider uppercase transition cursor-pointer">Settings</button>
+            </div>
+        </div>
+        <div class="text-[11px] text-white/60 flex flex-wrap gap-x-5 gap-y-1">
+            <span><b class="text-amber-300">WASD</b> Move / Drive</span>
+            <span><b class="text-amber-300">SHIFT</b> Run</span>
+            <span><b class="text-amber-300">SPACE</b> Jump / Brake</span>
+            <span><b class="text-amber-300">E</b> Enter / Exit Vehicle</span>
+            <span><b class="text-amber-300">Mouse</b> Camera</span>
+            <span><b class="text-amber-300">ESC</b> Pause</span>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65">
+        <div class="glass rounded-2xl p-6 max-w-sm w-full">
+            <h2 class="font-gta text-2xl font-bold gold-text uppercase mb-4">Settings</h2>
+            <div class="space-y-4 text-sm">
+                <div>
+                    <label class="block text-xs text-gray-300 uppercase mb-1">Graphics Quality</label>
+                    <select id="opt-quality" class="w-full bg-black/70 border border-white/20 rounded-lg px-3 py-2 text-white">
+                        <option value="high">Ultra (4K Ready / Shadows)</option>
+                        <option value="medium" selected>Balanced (Default)</option>
+                        <option value="low">Performance (Fast)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-300 uppercase mb-1">Time of Day</label>
+                    <select id="opt-time" class="w-full bg-black/70 border border-white/20 rounded-lg px-3 py-2 text-white">
+                        <option value="cycle">Dynamic Day/Night Cycle</option>
+                        <option value="sunset">Golden Sunset</option>
+                        <option value="day">Bright Noon</option>
+                        <option value="night">City Night</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-gray-300 uppercase">Sound Effects</span>
+                    <button id="opt-sound" class="px-3 py-1 rounded-lg bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-xs font-bold cursor-pointer">ON</button>
+                </div>
+            </div>
+            <button id="btn-close-settings" class="mt-6 w-full py-2.5 rounded-xl bg-amber-500 text-black font-gta font-bold tracking-wider uppercase cursor-pointer">Done</button>
+        </div>
+    </div>
+
+    <!-- Pause Menu -->
+    <div id="pause-menu" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/60">
+        <div class="glass rounded-2xl p-6 max-w-xs w-full text-center">
+            <h2 class="font-gta text-3xl font-bold gold-text uppercase mb-5">Paused</h2>
+            <div class="flex flex-col gap-3">
+                <button id="btn-resume" class="py-3 rounded-xl bg-amber-500 text-black font-gta text-lg font-bold uppercase cursor-pointer">Resume</button>
+                <button id="btn-pause-settings" class="py-2.5 rounded-xl glass hover:bg-white/15 font-gta uppercase cursor-pointer">Settings</button>
+                <button id="btn-quit" class="py-2.5 rounded-xl bg-red-500/20 border border-red-400/40 text-red-200 font-gta uppercase cursor-pointer">Main Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="fixed inset-0 z-20 pointer-events-none hidden">
+        <!-- Top Right: Money, Wanted, Time -->
+        <div class="absolute top-3 right-3 sm:top-5 sm:right-5 flex flex-col items-end gap-1.5">
+            <div class="glass rounded-xl px-4 py-1.5 flex items-center gap-3">
+                <div id="hud-time" class="text-xs font-gta text-amber-200">17:30</div>
+                <div class="h-4 w-px bg-white/20"></div>
+                <div id="hud-money" class="font-gta text-xl sm:text-2xl font-bold money-text">$1,250</div>
+            </div>
+            <div id="hud-wanted" class="flex gap-1 text-amber-400 text-sm hidden">
+                <span>★</span><span class="opacity-30">★</span><span class="opacity-30">★</span>
+            </div>
+        </div>
+
+        <!-- Top Center: Mission Banner -->
+        <div id="mission-banner" class="absolute top-3 left-1/2 -translate-x-1/2 glass rounded-xl px-4 py-2 text-center max-w-xs sm:max-w-md w-[88%]">
+            <div class="text-[9px] font-bold tracking-[0.2em] text-amber-300 uppercase">Active Mission</div>
+            <div id="mission-text" class="text-xs sm:text-sm font-semibold text-white">Reach the golden beacon at the Airport</div>
+            <div id="mission-dist" class="text-[10px] text-emerald-300 font-mono">120m</div>
+        </div>
+
+        <!-- Center Bottom: Interaction Prompt -->
+        <div id="interact-prompt" class="absolute bottom-24 sm:bottom-16 left-1/2 -translate-x-1/2 glass rounded-full px-5 py-2 text-xs sm:text-sm font-bold text-amber-300 border-amber-400/50 hidden">
+            Press [E] to Enter Vehicle
+        </div>
+
+        <!-- Bottom Left: Mini-map + Health Bar -->
+        <div class="absolute bottom-3 left-3 sm:bottom-5 sm:left-5 flex flex-col gap-2">
+            <div class="w-28 h-28 sm:w-40 sm:h-40 rounded-2xl overflow-hidden glass border-2 border-white/25 relative">
+                <canvas id="minimap" width="160" height="160" class="w-full h-full"></canvas>
+            </div>
+            <div class="w-28 sm:w-40 h-3 bg-black/70 rounded-full overflow-hidden border border-white/20 p-0.5">
+                <div id="health-bar" class="h-full bg-gradient-to-r from-emerald-500 to-green-300 rounded-full transition-all duration-150" style="width:100%"></div>
+            </div>
+        </div>
+
+        <!-- Bottom Right: Speedometer (in vehicle) -->
+        <div id="speedo" class="absolute bottom-3 right-3 sm:bottom-5 sm:right-5 glass rounded-2xl px-4 py-2.5 text-right hidden">
+            <div id="veh-name" class="text-[10px] font-bold tracking-widest text-amber-300 uppercase">Casablanca GT</div>
+            <div class="font-gta text-3xl sm:text-4xl font-bold leading-none"><span id="speed-val">0</span> <span class="text-xs text-gray-300">KM/H</span></div>
+            <div class="w-24 h-1.5 bg-white/15 rounded-full overflow-hidden mt-1.5 ml-auto">
+                <div id="veh-hp-bar" class="h-full bg-cyan-400 transition-all" style="width:100%"></div>
+            </div>
+        </div>
+
+        <!-- Notification Toast -->
+        <div id="toast" class="absolute top-24 left-1/2 -translate-x-1/2 bg-emerald-500/90 text-black font-gta font-bold text-sm sm:text-base px-5 py-2 rounded-full shadow-lg opacity-0 transition-opacity duration-300 pointer-events-none">
+            +$500 MISSION COMPLETE!
+        </div>
+    </div>
+
+    <!-- Mobile Touch Controls -->
+    <div id="mobile-controls" class="fixed inset-0 z-30 pointer-events-none hidden md:hidden">
+        <!-- D-Pad Left -->
+        <div class="absolute bottom-4 left-36 grid grid-cols-3 gap-1.5 pointer-events-auto">
+            <div></div>
+            <button id="t-up" class="touch-btn w-12 h-12">▲</button>
+            <div></div>
+            <button id="t-left" class="touch-btn w-12 h-12">◀</button>
+            <button id="t-down" class="touch-btn w-12 h-12">▼</button>
+            <button id="t-right" class="touch-btn w-12 h-12">▶</button>
+        </div>
+        <!-- Actions Right -->
+        <div class="absolute bottom-5 right-4 flex flex-col gap-2 pointer-events-auto">
+            <button id="t-enter" class="touch-btn w-12 h-12 text-amber-300 border-amber-400/50">E</button>
+            <button id="t-jump" class="touch-btn w-12 h-12 text-cyan-300 border-cyan-400/50">JUMP</button>
+        </div>
+    </div>
+
+    <script>
+    // =========================================================================
+    // THREE.JS CORE, STATE, AUDIO & PROCEDURAL MOROCCO CITY WORLD
+    // =========================================================================
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x5fa4e6);
+    scene.fog = new THREE.FogExp2(0x5fa4e6, 0.0032);
+
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.2, 650);
+    camera.position.set(0, 18, 42);
+
+    let renderer = null;
+    function hasWebGLContext() {
+        try {
+            const testCanvas = document.createElement('canvas');
+            return !!(
+                window.WebGLRenderingContext &&
+                (testCanvas.getContext('webgl2') || testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl'))
+            );
+        } catch (e) {
+            return false;
+        }
+    }
+
+    if (hasWebGLContext()) {
+        try {
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.1;
+            document.getElementById('game-container').appendChild(renderer.domElement);
+        } catch (e) {
+            renderer = null;
+        }
+    }
+
+    // =========================================================================
+    // UI, MISSIONS & CONTROLS
+    // =========================================================================
+    function updateMissionUI() {
+        const m = missionPoints[game.missionIdx % missionPoints.length];
+        document.getElementById('mission-text').textContent = `Reach ${m.name}`;
+        if (game.missionBeacon) game.missionBeacon.position.set(m.x, 18, m.z);
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.remove('opacity-0');
+        setTimeout(() => t.classList.add('opacity-0'), 2800);
+    }
+
+    function toggleVehicle() {
+        if (game.mode !== 'playing') return;
+        audio.init();
+        if (game.currentVehicle) {
+            const v = game.currentVehicle;
+            player.x = v.x + Math.cos(v.yaw) * 2.8;
+            player.z = v.z - Math.sin(v.yaw) * 2.8;
+            player.y = 0;
+            player.group.visible = true;
+            game.currentVehicle = null;
+            document.getElementById('speedo').classList.add('hidden');
+            audio.beep(260, 0.12, 'triangle', 0.08, 180);
+        } else if (game.nearbyVehicle) {
+            game.currentVehicle = game.nearbyVehicle;
+            player.group.visible = false;
+            document.getElementById('speedo').classList.remove('hidden');
+            document.getElementById('veh-name').textContent = game.currentVehicle.name;
+            audio.beep(180, 0.18, 'sawtooth', 0.07, 360);
+        }
+    }
+
+    window.addEventListener('keydown', e => {
+        const c = e.code;
+        if (c === 'KeyW' || c === 'ArrowUp') keys.w = true;
+        if (c === 'KeyS' || c === 'ArrowDown') keys.s = true;
+        if (c === 'KeyA' || c === 'ArrowLeft') keys.a = true;
+        if (c === 'KeyD' || c === 'ArrowRight') keys.d = true;
+        if (c === 'ShiftLeft' || c === 'ShiftRight') keys.shift = true;
+        if (c === 'Space') { keys.space = true; if (game.mode === 'playing') e.preventDefault(); }
+        if (c === 'KeyE') toggleVehicle();
+        if (c === 'Escape') {
+            if (game.mode === 'playing') pauseGame();
+            else if (game.mode === 'paused') resumeGame();
+        }
+    });
+    window.addEventListener('keyup', e => {
+        const c = e.code;
+        if (c === 'KeyW' || c === 'ArrowUp') keys.w = false;
+        if (c === 'KeyS' || c === 'ArrowDown') keys.s = false;
+        if (c === 'KeyA' || c === 'ArrowLeft') keys.a = false;
+        if (c === 'KeyD' || c === 'ArrowRight') keys.d = false;
+        if (c === 'ShiftLeft' || c === 'ShiftRight') keys.shift = false;
+        if (c === 'Space') keys.space = false;
+    });
+
+    // Mouse drag camera
+    let dragging = false, lastMX = 0, lastMY = 0;
+    window.addEventListener('mousedown', e => { if (game.mode==='playing'){ dragging=true; lastMX=e.clientX; lastMY=e.clientY; }});
+    window.addEventListener('mouseup', () => dragging=false);
+    window.addEventListener('mousemove', e => {
+        if (!dragging || game.mode!=='playing') return;
+        game.camYaw -= (e.clientX - lastMX) * 0.005;
+        game.camPitch = Math.max(0.08, Math.min(0.85, game.camPitch + (e.clientY - lastMY) * 0.004));
+        lastMX = e.clientX; lastMY = e.clientY;
+    });
+
+    // Mobile buttons
+    function bindTouch(id, key) {
+        const el = document.getElementById(id);
+        el.addEventListener('touchstart', e => { e.preventDefault(); keys[key] = true; });
+        el.addEventListener('touchend', e => { e.preventDefault(); keys[key] = false; });
+    }
+    bindTouch('t-up','w'); bindTouch('t-down','s'); bindTouch('t-left','a'); bindTouch('t-right','d'); bindTouch('t-jump','space');
+    document.getElementById('t-enter').addEventListener('touchstart', e => { e.preventDefault(); toggleVehicle(); });
+
+    // Menu Buttons
+    function startGame() {
+        audio.init();
+        game.mode = 'playing';
+        document.getElementById('main-menu').classList.add('hidden');
+        document.getElementById('pause-menu').classList.add('hidden');
+        document.getElementById('hud').classList.remove('hidden');
+        if (game.isMobile) document.getElementById('mobile-controls').classList.remove('hidden');
+    }
+    function pauseGame() {
+        game.mode = 'paused';
+        document.getElementById('pause-menu').classList.remove('hidden');
+        document.getElementById('pause-menu').classList.add('flex');
+    }
+    function resumeGame() {
+        game.mode = 'playing';
+        document.getElementById('pause-menu').classList.add('hidden');
+        document.getElementById('pause-menu').classList.remove('flex');
+    }
+
+    document.getElementById('btn-play').addEventListener('click', startGame);
+    document.getElementById('btn-resume').addEventListener('click', resumeGame);
+    document.getElementById('btn-quit').addEventListener('click', () => {
+        game.mode = 'menu';
+        document.getElementById('pause-menu').classList.add('hidden');
+        document.getElementById('hud').classList.add('hidden');
+        document.getElementById('main-menu').classList.remove('hidden');
+    });
+    document.getElementById('btn-settings').addEventListener('click', () => {
+        document.getElementById('settings-modal').classList.remove('hidden');
+        document.getElementById('settings-modal').classList.add('flex');
+    });
+    document.getElementById('btn-pause-settings').addEventListener('click', () => {
+        document.getElementById('settings-modal').classList.remove('hidden');
+        document.getElementById('settings-modal').classList.add('flex');
+    });
+    document.getElementById('btn-close-settings').addEventListener('click', () => {
+        document.getElementById('settings-modal').classList.add('hidden');
+        document.getElementById('settings-modal').classList.remove('flex');
+    });
+    document.getElementById('opt-time').addEventListener('change', e => game.timeMode = e.target.value);
+    document.getElementById('opt-quality').addEventListener('change', e => {
+        if (!renderer) return;
+        if (e.target.value === 'high') { renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2)); renderer.shadowMap.enabled = true; }
+        else if (e.target.value === 'medium') { renderer.setPixelRatio(1.25); renderer.shadowMap.enabled = true; }
+        else { renderer.setPixelRatio(0.85); renderer.shadowMap.enabled = false; }
+    });
+    document.getElementById('opt-sound').addEventListener('click', e => {
+        game.soundOn = !game.soundOn;
+        e.target.textContent = game.soundOn ? 'ON' : 'OFF';
+    });
+
+    // =========================================================================
+    // DAY/NIGHT CYCLE & MINIMAP
+    // =========================================================================
+    function updateSky(dt) {
+        if (game.timeMode === 'cycle') game.timeOfDay = (game.timeOfDay + dt * 0.12) % 24;
+        else if (game.timeMode === 'sunset') game.timeOfDay = 18.2;
+        else if (game.timeMode === 'day') game.timeOfDay = 12.5;
+        else game.timeOfDay = 23.0;
+
+        const hr = Math.floor(game.timeOfDay);
+        const mn = Math.floor((game.timeOfDay - hr) * 60);
+        document.getElementById('hud-time').textContent = `${String(hr).padStart(2,'0')}:${String(mn).padStart(2,'0')}`;
+
+        const angle = ((game.timeOfDay - 6) / 24) * Math.PI * 2;
+        const elev = Math.sin(angle);
+        sunLight.position.set(Math.cos(angle) * 200, Math.max(15, elev * 200), 90);
+        sunDisc.position.set(Math.cos(angle) * 280, elev * 210, -240);
+
+        let skyColor;
+        if (elev > 0.35) { skyColor = new THREE.Color(0x5fa4e6); sunLight.intensity = 1.4; }
+        else if (elev > -0.05) { skyColor = new THREE.Color(0xd98055); sunLight.intensity = 1.05; }
+        else { skyColor = new THREE.Color(0x0b1120); sunLight.intensity = 0.25; }
+
+        scene.background.copy(skyColor);
+        scene.fog.color.copy(skyColor);
+    }
+
+    function drawMinimap() {
+        if (!mmCtx) return;
+        mmCtx.fillStyle = '#141a26';
+        mmCtx.fillRect(0, 0, 160, 160);
+        const px = game.currentVehicle ? game.currentVehicle.x : player.x;
+        const pz = game.currentVehicle ? game.currentVehicle.z : player.z;
+        const scale = 0.55;
+        const cx = 80, cz = 80;
+
+        // Roads
+        mmCtx.fillStyle = '#374151';
+        [-70, 0, 70].forEach(r => {
+            mmCtx.fillRect(cx + (r - px)*scale - 3, 0, 6, 160);
+            mmCtx.fillRect(0, cz + (r - pz)*scale - 3, 160, 6);
+        });
+
+        // Mission dot
+        const m = missionPoints[game.missionIdx % missionPoints.length];
+        mmCtx.fillStyle = '#facc15';
+        mmCtx.beginPath();
+        mmCtx.arc(cx + (m.x - px)*scale, cz + (m.z - pz)*scale, 5, 0, Math.PI*2);
+        mmCtx.fill();
+
+        // Vehicles
+        vehicles.forEach(v => {
+            mmCtx.fillStyle = v.isPolice ? '#3b82f6' : '#ef4444';
+            mmCtx.fillRect(cx + (v.x - px)*scale - 2, cz + (v.z - pz)*scale - 2, 4, 4);
+        });
+
+        // Player arrow
+        mmCtx.fillStyle = '#4ade80';
+        mmCtx.beginPath();
+        mmCtx.arc(cx, cz, 4.5, 0, Math.PI*2);
+        mmCtx.fill();
+    }
+
+    // =========================================================================
+    // MAIN SIMULATION LOOP
+    // =========================================================================
+    const clock = new THREE.Clock();
+    const loadBar = document.getElementById('load-bar');
+    const loadStatus = document.getElementById('load-status');
+
+    function checkCollision(nx, nz, radius) {
+        for (const c of colliders) {
+            if (Math.abs(nx - c.x) < c.hw + radius && Math.abs(nz - c.z) < c.hd + radius) return true;
+        }
+        return false;
+    }
+
+    function animate() {
+        requestAnimationFrame(animate);
+        try {
+            const dt = Math.min(clock.getDelta(), 0.05);
+            const t = clock.elapsedTime;
+
+            updateSky(dt);
+        if (game.mode === 'menu') {
+            camera.position.set(Math.sin(t*0.12)*95, 38, Math.cos(t*0.12)*95);
+            camera.lookAt(0, 8, 0);
+        } else if (game.mode === 'playing') {
+            // 1. Traffic AI
+            trafficCars.forEach(c => {
+                c.z += c.speed * dt;
+                if (c.z > 155) c.z = -155;
+                c.group.position.set(c.x, 0, c.z);
+                c.group.rotation.y = 0;
+            });
+
+            // 2. Police Patrol AI
+            policeCars.forEach(p => {
+                p.x += p.speed * dt;
+                if (p.x > 140) p.x = -140;
+                p.group.position.set(p.x, 0, p.z);
+                p.group.rotation.y = Math.PI / 2;
+                if (p.siren) p.siren.material.color.setHex(Math.sin(t*14) > 0 ? 0xef4444 : 0x3b82f6);
+            });
+
+            // 3. Pedestrians
+            pedestrians.forEach(p => {
+                p.timer -= dt;
+                if (p.timer <= 0) { p.yaw = Math.random()*Math.PI*2; p.timer = 2 + Math.random()*4; }
+                p.x += Math.sin(p.yaw) * 2.2 * dt;
+                p.z += Math.cos(p.yaw) * 2.2 * dt;
+                p.group.position.set(p.x, Math.abs(Math.sin(t*6+p.x))*0.08, p.z);
+                p.group.rotation.y = p.yaw;
+            });
+
+            // 4. Player / Vehicle Movement
+            let focusX = player.x, focusY = player.y + 1.8, focusZ = player.z;
+            if (game.currentVehicle) {
+                const v = game.currentVehicle;
+                if (keys.w) v.speed += v.accel * dt;
+                else if (keys.s) v.speed -= v.accel * 1.15 * dt;
+                else v.speed *= Math.pow(0.25, dt);
+
+                if (keys.space) v.speed *= Math.pow(0.05, dt);
+                v.speed = Math.max(-14, Math.min(v.maxSpeed, v.speed));
+
+                if (Math.abs(v.speed) > 0.5) {
+                    const steer = (keys.a ? 1 : 0) - (keys.d ? 1 : 0);
+                    v.yaw += steer * 2.1 * dt * (v.speed >= 0 ? 1 : -1);
+                }
+                const nx = v.x + Math.sin(v.yaw) * v.speed * dt;
+                const nz = v.z + Math.cos(v.yaw) * v.speed * dt;
+                if (!checkCollision(nx, nz, 1.5)) { v.x = nx; v.z = nz; }
+                else { v.speed *= -0.35; v.hp = Math.max(10, v.hp - 5); audio.beep(110, 0.2, 'sawtooth', 0.09, 60); }
+
+                v.group.position.set(v.x, 0, v.z);
+                v.group.rotation.y = v.yaw;
+                player.x = v.x; player.z = v.z;
+                focusX = v.x; focusY = 1.6; focusZ = v.z;
+
+                document.getElementById('speed-val').textContent = Math.round(Math.abs(v.speed) * 3.8);
+                document.getElementById('veh-hp-bar').style.width = v.hp + '%';
+                game.camYaw += (v.yaw - game.camYaw) * Math.min(1, dt * 2.2);
+                document.getElementById('interact-prompt').classList.add('hidden');
+            } else {
+                const fwd = (keys.w?1:0) - (keys.s?1:0);
+                const str = (keys.d?1:0) - (keys.a?1:0);
+                const isRunning = keys.shift;
+                const spd = isRunning ? 14.5 : 6.8;
+                const fx = -Math.sin(game.camYaw), fz = -Math.cos(game.camYaw);
+                const rx = Math.cos(game.camYaw), rz = -Math.sin(game.camYaw);
+                let mx = fx*fwd + rx*str, mz = fz*fwd + rz*str;
+                const len = Math.hypot(mx, mz);
+                if (len > 0) {
+                    mx /= len; mz /= len;
+                    const nx = player.x + mx * spd * dt;
+                    const nz = player.z + mz * spd * dt;
+                    if (!checkCollision(nx, nz, 0.6)) { player.x = nx; player.z = nz; }
+                    player.yaw = Math.atan2(mx, mz);
+                    player.walkTime += dt * (isRunning ? 15.5 : 8.8);
+
+                    const strideAmp = isRunning ? 0.92 : 0.52;
+                    const sw = Math.sin(player.walkTime) * strideAmp;
+                    player.legL.rotation.x = sw;
+                    player.legR.rotation.x = -sw;
+                    player.armL.rotation.x = -sw * 0.85;
+                    player.armR.rotation.x = Math.sin(player.walkTime) * (isRunning ? 0.28 : 0.14);
+
+                    // GTA-style forward sprint lean & vertical bob
+                    player.rig.position.y = Math.abs(Math.cos(player.walkTime)) * (isRunning ? 0.24 : 0.1);
+                    player.rig.rotation.x = isRunning ? 0.24 : 0.08;
+                    player.headGroup.rotation.x = isRunning ? -0.18 : -0.05;
+                } else {
+                    player.legL.rotation.x *= 0.82;
+                    player.legR.rotation.x *= 0.82;
+                    player.armL.rotation.x *= 0.82;
+                    player.armR.rotation.x *= 0.82;
+                    player.rig.position.y = Math.sin(t * 2.5) * 0.03;
+                    player.rig.rotation.x *= 0.82;
+                    player.headGroup.rotation.x = Math.sin(t * 2.5) * 0.04;
+                }
+
+                if (keys.space && player.grounded) { player.vy = 10.5; player.grounded = false; audio.beep(260,0.12,'triangle',0.06,420); }
+                if (!player.grounded) {
+                    player.vy -= 26 * dt; player.y += player.vy * dt;
+                    player.legL.rotation.x = 0.45;
+                    player.legR.rotation.x = -0.35;
+                    player.armL.rotation.x = -0.7;
+                    if (player.y <= 0) { player.y = 0; player.vy = 0; player.grounded = true; }
+                }
+
+                player.group.position.set(player.x, player.y, player.z);
+                player.group.rotation.y = player.yaw;
+                focusX = player.x; focusY = player.y + 1.8; focusZ = player.z;
+
+                // Nearby vehicle check
+                game.nearbyVehicle = null;
+                for (const v of vehicles) {
+                    if (!v.isTraffic && Math.hypot(v.x - player.x, v.z - player.z) < 5.0) { game.nearbyVehicle = v; break; }
+                }
+                const prompt = document.getElementById('interact-prompt');
+                if (game.nearbyVehicle) { prompt.textContent = `Press [E] to Drive ${game.nearbyVehicle.name}`; prompt.classList.remove('hidden'); }
+                else prompt.classList.add('hidden');
+            }
+
+            // Camera Follow
+            const dist = game.currentVehicle ? 11.5 : 7.5;
+            camera.position.set(
+                focusX + Math.sin(game.camYaw) * Math.cos(game.camPitch) * dist,
+                focusY + Math.sin(game.camPitch) * dist + 1.2,
+                focusZ + Math.cos(game.camYaw) * Math.cos(game.camPitch) * dist
+            );
+            camera.lookAt(focusX, focusY, focusZ);
+
+            // Mission Check
+            const m = missionPoints[game.missionIdx % missionPoints.length];
+            const mDist = Math.round(Math.hypot(player.x - m.x, player.z - m.z));
+            document.getElementById('mission-dist').textContent = mDist + 'm';
+            if (mDist < 9) {
+                game.money += m.reward;
+                document.getElementById('hud-money').textContent = '$' + game.money.toLocaleString();
+                showToast(`+$${m.reward} MISSION COMPLETE!`);
+                audio.beep(520, 0.14, 'sine', 0.09, 880);
+                game.missionIdx++;
+                updateMissionUI();
+            }
+
+            drawMinimap();
+            }
+
+            if (renderer) renderer.render(scene, camera);
+        } catch (err) {
+            console.error('MOROCCO CITY runtime error:', err);
+        }
+    }
+
+        if (renderer) renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        if (renderer) renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Boot sequence with loading bar
+    window.onload = () => {
+        if (loadBar) loadBar.style.width = '35%';
+        if (loadStatus) loadStatus.textContent = 'Building Moroccan Skyscrapers & Roads...';
+        buildWorld();
+        setTimeout(() => {
+            if (loadBar) loadBar.style.width = '75%';
+            if (loadStatus) loadStatus.textContent = 'Spawning Vehicles, Traffic & Citizens...';
+            buildPlayer();
+            spawnActors();
+            animate();
+            setTimeout(() => {
+                if (loadBar) loadBar.style.width = '100%';
+                document.getElementById('loading-screen').classList.add('hidden');
+                document.getElementById('main-menu').classList.remove('hidden');
+                document.getElementById('main-menu').classList.add('flex');
+                game.mode = 'menu';
+            }, 450);
+        }, 300);
+    };
+    </script>
+</body>
+</html>
