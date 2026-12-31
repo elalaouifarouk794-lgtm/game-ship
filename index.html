@@ -1,119 +1,245 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LAST LIGHT — Zombie Survival</title>
-<style>
-:root{--red:#e34d42;--amber:#f4b544;--ink:#080d12;--panel:rgba(10,17,23,.88);--line:rgba(255,255,255,.13)}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070b10;color:#eef3f5;font-family:Inter,system-ui,Arial}
-#game{position:fixed;inset:0}canvas{display:block}
-#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.72) 100%)}
-.panel{background:linear-gradient(135deg,rgba(12,20,27,.94),rgba(7,12,17,.82));border:1px solid var(--line);box-shadow:0 20px 70px #0009;backdrop-filter:blur(12px)}
-#menu{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(90deg,rgba(3,7,10,.93),rgba(3,7,10,.35) 65%,rgba(3,7,10,.15))}
-.menu-card{width:min(570px,92vw);padding:34px 36px;border-left:3px solid var(--red)}
-.eyebrow{font-size:11px;letter-spacing:4px;color:var(--amber);font-weight:800}
-h1{font-size:clamp(42px,7vw,76px);line-height:.88;margin:16px 0 14px;letter-spacing:-3px;text-transform:uppercase}
-h1 span{color:var(--red)}.sub{color:#aab6bd;line-height:1.6;max-width:410px;font-size:14px}
-.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}
-button{border:1px solid var(--line);padding:14px 16px;background:#17232c;color:#fff;font-weight:800;letter-spacing:1px;cursor:pointer;transition:.2s}
-button:hover{transform:translateY(-2px);border-color:var(--amber);background:#253540}
-button.primary{background:var(--red);border-color:var(--red)}button.primary:hover{background:#ff6559}
-.smallprint{margin-top:22px;color:#788790;font-size:11px;letter-spacing:1px}
-#hud{display:none;position:fixed;inset:0;pointer-events:none}
-.topline{position:absolute;top:22px;left:24px;right:24px;display:flex;justify-content:space-between;align-items:flex-start}
-.brand{font-weight:900;letter-spacing:3px;font-size:13px}.brand b{color:var(--red)}
-.statbox{padding:12px 15px;min-width:180px}.statlabel{font-size:9px;letter-spacing:2px;color:#9eabb2}.bar{height:6px;background:#29343b;margin-top:8px;width:180px}.fill{height:100%;background:var(--red);width:100%}
-.rightstats{display:flex;gap:10px}.chip{padding:12px 15px;font-size:12px;color:#dce5e9}.chip strong{color:var(--amber);font-size:17px;margin-left:8px}
-#crosshair{position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);opacity:.8}
-#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff}#crosshair:before{width:1px;height:16px;left:7px}#crosshair:after{height:1px;width:16px;top:7px}
-#hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);padding:12px 18px;font-size:11px;letter-spacing:1px;color:#c6d0d5}
-#bottom{position:absolute;bottom:22px;left:24px;display:flex;gap:9px}.key{padding:9px 12px;font-size:10px;color:#aebbc1}
-#toast{position:absolute;top:100px;left:50%;transform:translateX(-50%);padding:12px 20px;color:#fff;font-size:12px;letter-spacing:1px;opacity:0;transition:.3s}
-#pause{display:none;position:fixed;inset:0;place-items:center;background:#030609b8}.pausecard{padding:30px;width:min(360px,90vw);text-align:center}.pausecard h2{letter-spacing:3px}
-#mobile{display:none;position:absolute;bottom:20px;right:20px;gap:8px;pointer-events:auto}#mobile button{padding:18px;border-radius:50%;background:#101c25cc}
-@media(max-width:700px){.menu-card{padding:25px}.buttons{grid-template-columns:1fr}.rightstats{gap:4px}.chip{padding:8px;font-size:10px}.statbox{min-width:130px}.bar{width:130px}#mobile{display:flex}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#080d10">
+  <title>DEAD SECTOR 3D</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{color-scheme:dark}
+    *{box-sizing:border-box}
+    html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080d10;font-family:ui-sans-serif,system-ui,sans-serif}
+    button,select{font:inherit}
+    #gameCanvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+    .glass{background:rgba(9,15,18,.84);border:1px solid rgba(156,190,183,.18);backdrop-filter:blur(14px)}
+    .btn-primary{background:#c7f36b;color:#10150b;transition:transform .15s,filter .15s}
+    .btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+    .btn-secondary{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13)}
+    .btn-secondary:hover{background:rgba(255,255,255,.13)}
+    .hidden-ui{display:none!important}
+    .hud-label{color:#9eaaa5;font-size:10px;letter-spacing:.17em;text-transform:uppercase}
+    .bar-track{background:rgba(255,255,255,.12)}
+    #crosshair{position:fixed;left:50%;top:50%;width:20px;height:20px;transform:translate(-50%,-50%);pointer-events:none;z-index:10}
+    #crosshair:before,#crosshair:after{content:"";position:absolute;background:#d8ff8b;box-shadow:0 0 7px #baff62}
+    #crosshair:before{width:2px;height:20px;left:9px}
+    #crosshair:after{height:2px;width:20px;top:9px}
+    #crosshair.aiming{transform:translate(-50%,-50%) scale(.66)}
+    #minimap{width:150px;height:150px;border:1px solid rgba(210,240,190,.4);border-radius:50%;background:rgba(4,9,10,.75)}
+    #mobileControls{display:none}
+    .touch-button{touch-action:none;user-select:none;-webkit-user-select:none}
+    @media(max-width:700px){
+      #minimap{width:104px;height:104px}#hudTop{padding:12px!important}
+      #hudStats{width:170px!important}#mobileControls{display:block}
+      #controlsHint{display:none}#menuCard{width:calc(100vw - 32px);padding:24px!important}
+    }
+  </style>
 </head>
 <body>
-<div id="game"></div><div id="vignette"></div>
-<section id="menu">
- <div class="menu-card panel">
-  <div class="eyebrow">SURVIVAL PROTOCOL // 01</div>
-  <h1>LAST <span>LIGHT</span></h1>
-  <div style="font-size:12px;letter-spacing:5px;color:#dce4e8;font-weight:800">ZOMBIE APOCALYPSE</div>
-  <p class="sub">The city has fallen. The last safe zone is gone. Stay alert, survive the infected, and make it through the night.</p>
-  <div class="buttons">
-   <button class="primary" id="start">▶ &nbsp; START SURVIVAL</button>
-   <button id="how">HOW TO PLAY</button>
-   <button id="mode">MODE: ENDLESS</button>
-   <button id="sound">SOUND: ON</button>
+  <canvas id="gameCanvas" aria-label="Dead Sector 3D game"></canvas>
+  <div id="webglError" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#080d10] p-8 text-center">
+    <div class="max-w-lg"><div class="mb-3 text-xs tracking-[.35em] text-lime-300">DEAD SECTOR 3D</div>
+      <h1 class="mb-3 text-2xl font-black text-white">WebGL is unavailable</h1>
+      <p class="text-sm leading-6 text-slate-400">This game needs a browser with WebGL enabled. Try updating your browser or enabling hardware acceleration, then reload the page.</p>
+    </div>
   </div>
-  <div class="smallprint">SINGLE PLAYER PROTOTYPE · LOCAL DEMO · BUILD 0.1</div>
- </div>
-</section>
-<section id="hud">
- <div class="topline">
-  <div class="statbox panel"><div class="brand">LAST <b>LIGHT</b> <span style="color:#77858d">/ SURVIVOR</span></div><div class="statlabel" style="margin-top:12px">VITAL SIGNS</div><div class="bar"><div class="fill" id="healthfill"></div></div></div>
-  <div class="rightstats"><div class="chip panel">WAVE<strong id="wave">01</strong></div><div class="chip panel">INFECTED<strong id="kills">00</strong></div><div class="chip panel">AMMO<strong id="ammo">12 / ∞</strong></div></div>
- </div>
- <div id="crosshair"></div><div id="toast" class="panel">INFECTED NEARBY</div>
- <div id="hint" class="panel">CLICK TO LOCK MOUSE · WASD MOVE · MOUSE LOOK · CLICK TO FIRE · R RELOAD · ESC PAUSE</div>
- <div id="bottom"><div class="key panel">W A S D &nbsp; MOVE</div><div class="key panel">SHIFT &nbsp; SPRINT</div><div class="key panel">R &nbsp; RELOAD</div></div>
- <div id="mobile"><button id="mfire">FIRE</button><button id="mreload">R</button></div>
-</section>
-<div id="pause"><div class="pausecard panel"><div class="eyebrow">FIELD PAUSED</div><h2>TAKE A BREATH</h2><p style="color:#9eabb2;font-size:13px">The infected are still out there.</p><button class="primary" id="resume" style="width:100%;margin-top:12px">RESUME</button><button id="quit" style="width:100%;margin-top:9px">RETURN TO LOBBY</button></div></div>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const root=document.querySelector('#game');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x111a20);scene.fog=new THREE.FogExp2(0x111a20,.025);
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,180);camera.position.set(0,2,8);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0x91a9bb,0x17110e,1.4));
-const moon=new THREE.DirectionalLight(0xb5c9df,2.1);moon.position.set(-12,22,8);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshStandardMaterial({color:0x252d2d,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-const grid=new THREE.GridHelper(180,70,0x394449,0x293236);grid.position.y=.012;scene.add(grid);
-const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const buildings=[];
-for(let i=0;i<46;i++){let x=(Math.random()-.5)*110,z=(Math.random()-.5)*110;if(Math.abs(x)<9&&Math.abs(z)<15)continue;let h=5+Math.random()*17,w=3+Math.random()*6;let b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),mat([0x343c40,0x42484a,0x29353b][i%3]));b.position.set(x,h/2,z);b.castShadow=true;b.receiveShadow=true;scene.add(b);buildings.push(b);
- for(let y=2;y<h-1;y+=2.8){let win=new THREE.Mesh(new THREE.BoxGeometry(.65,.85,.04),new THREE.MeshBasicMaterial({color:Math.random()>.65?0xb47c43:0x18242a}));win.position.set(x-w/2-.025,y,z);scene.add(win)}
-}
-for(let i=0;i<18;i++){let x=(Math.random()-.5)*85,z=(Math.random()-.5)*85;let box=new THREE.Mesh(new THREE.BoxGeometry(1.3,.8,2),mat(0x39434a));box.position.set(x,.4,z);box.rotation.y=Math.random()*3;box.castShadow=true;scene.add(box)}
-// road markings
-const road=new THREE.Mesh(new THREE.PlaneGeometry(12,150),mat(0x151b1e));road.rotation.x=-Math.PI/2;road.position.set(0,.025,0);scene.add(road);
-for(let z=-70;z<75;z+=8){let stripe=new THREE.Mesh(new THREE.PlaneGeometry(.18,3.2),mat(0xb7a77a));stripe.rotation.x=-Math.PI/2;stripe.position.set(0,.04,z);scene.add(stripe)}
-// player
-const player=new THREE.Group();scene.add(player);
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,4,8),mat(0x354a50));body.position.y=1.05;body.castShadow=true;player.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),mat(0x9b806d));head.position.y=1.82;player.add(head);
-const pack=new THREE.Mesh(new THREE.BoxGeometry(.55,.65,.25),mat(0x252e2e));pack.position.set(0,1.15,.42);player.add(pack);
-player.position.set(0,0,5);
-let yaw=0,pitch=0,playing=false,health=100,kills=0,ammo=12,shotCooldown=0,spawnTimer=0,wave=1,mode=0;
-const keys={};let zombies=[];
-function spawnZombie(){const a=Math.random()*Math.PI*2,d=19+Math.random()*13;const z=new THREE.Group();const skin=mat(0x657365);let torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.8,4,7),skin);torso.position.y=1;z.add(torso);let hd=new THREE.Mesh(new THREE.SphereGeometry(.26,10,8),mat(0x829083));hd.position.y=1.68;z.add(hd);let arm1=new THREE.Mesh(new THREE.BoxGeometry(.18,.85,.2),skin);arm1.position.set(-.48,1,.05);arm1.rotation.z=-.35;z.add(arm1);let arm2=arm1.clone();arm2.position.x=.48;arm2.rotation.z=.35;z.add(arm2);z.position.set(player.position.x+Math.cos(a)*d,0,player.position.z+Math.sin(a)*d);z.userData={speed:1.1+Math.random()*.55,hp:2,attack:0};scene.add(z);zombies.push(z)}
-function toast(t){let el=document.querySelector('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.opacity=0,1300)}
-function updateHud(){document.querySelector('#healthfill').style.width=health+'%';document.querySelector('#kills').textContent=String(kills).padStart(2,'0');document.querySelector('#ammo').textContent=ammo+' / ∞';document.querySelector('#wave').textContent=String(wave).padStart(2,'0')}
-function begin(){document.querySelector('#menu').style.display='none';document.querySelector('#hud').style.display='block';playing=true;health=100;kills=0;ammo=12;wave=1;updateHud();for(const z of zombies)scene.remove(z);zombies=[];for(let i=0;i<5;i++)spawnZombie();toast('SURVIVE THE NIGHT');renderer.domElement.requestPointerLock?.()}
-document.querySelector('#start').onclick=begin;
-document.querySelector('#how').onclick=()=>alert('WASD: move · Shift: sprint · Mouse: look · Click: fire · R: reload · ESC: pause. Keep moving and do not let the infected surround you.');
-document.querySelector('#mode').onclick=()=>{mode=(mode+1)%2;document.querySelector('#mode').textContent='MODE: '+(mode?'NIGHTMARE':'ENDLESS')};
-let soundOn=true;document.querySelector('#sound').onclick=()=>{soundOn=!soundOn;document.querySelector('#sound').textContent='SOUND: '+(soundOn?'ON':'OFF')};
-document.querySelector('#resume').onclick=()=>{document.querySelector('#pause').style.display='none';playing=true;renderer.domElement.requestPointerLock?.()};
-document.querySelector('#quit').onclick=()=>{playing=false;document.exitPointerLock?.();document.querySelector('#pause').style.display='none';document.querySelector('#hud').style.display='none';document.querySelector('#menu').style.display='grid'};
-document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR'&&playing){ammo=12;updateHud();toast('RELOADED')}if(e.code==='Escape'&&playing){playing=false;document.querySelector('#pause').style.display='grid'}});
-document.addEventListener('keyup',e=>keys[e.code]=false);
-document.addEventListener('mousemove',e=>{if(playing&&document.pointerLockElement){yaw-=e.movementX*.0022;pitch=Math.max(-.65,Math.min(.65,pitch-e.movementY*.0018))}});
-function fire(){if(!playing||shotCooldown>0)return;if(ammo<=0){toast('RELOAD');return}ammo--;shotCooldown=.25;updateHud();let target=null,best=Infinity;for(const z of zombies){const dx=z.position.x-player.position.x,dz=z.position.z-player.position.z;const dist=Math.hypot(dx,dz);const angle=Math.atan2(dx,dz);let diff=Math.atan2(Math.sin(angle-yaw),Math.cos(angle-yaw));if(Math.abs(diff)<.16&&dist<best){best=dist;target=z}}if(target){target.userData.hp--;if(target.userData.hp<=0){scene.remove(target);zombies=zombies.filter(q=>q!==target);kills++;updateHud();if(kills%10===0){wave++;toast('WAVE '+wave+' — THEY ARE COMING')}}}}
-renderer.domElement.addEventListener('click',()=>{if(playing){renderer.domElement.requestPointerLock?.();fire()}});
-document.querySelector('#mfire').onclick=fire;document.querySelector('#mreload').onclick=()=>{ammo=12;updateHud()};
-const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);shotCooldown=Math.max(0,shotCooldown-dt);
- if(playing){let speed=keys.ShiftLeft?8:5;let forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0);let len=Math.hypot(forward,side)||1;forward/=len;side/=len;player.position.x+=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt;player.position.z+=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed*dt;player.position.x=Math.max(-72,Math.min(72,player.position.x));player.position.z=Math.max(-72,Math.min(72,player.position.z));player.rotation.y=yaw;
-  const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*7,3.2+pitch*3,player.position.z+Math.cos(yaw)*7);camera.position.lerp(target,.13);camera.lookAt(player.position.x,1.25,player.position.z);
-  spawnTimer+=dt;if(spawnTimer>Math.max(1.2,4-wave*.12)&&zombies.length<Math.min(22,5+wave*2)){spawnZombie();spawnTimer=0}
-  for(const z of [...zombies]){let dx=player.position.x-z.position.x,dz=player.position.z-z.position.z,d=Math.hypot(dx,dz);if(d>1.45){z.position.x+=dx/d*z.userData.speed*dt;z.position.z+=dz/d*z.userData.speed*dt;z.rotation.y=Math.atan2(dx,dz)}else{z.userData.attack-=dt;if(z.userData.attack<=0){health=Math.max(0,health-(mode?13:8));z.userData.attack=1.1;updateHud();toast('YOU ARE UNDER ATTACK');if(health<=0){playing=false;document.exitPointerLock?.();document.querySelector('#pause').style.display='grid';document.querySelector('.pausecard h2').textContent='YOU WERE OVERRUN';document.querySelector('.pausecard p').textContent='Infected eliminated: '+kills}}}}
- }
- renderer.render(scene,camera)}
-animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script>
-</body></html>
+  <main id="menu" class="fixed inset-0 z-20 flex items-center justify-start bg-gradient-to-r from-[#070c0f]/95 via-[#070c0f]/65 to-transparent p-5 sm:p-10">
+    <section id="menuCard" class="glass w-[420px] max-w-full rounded-2xl p-9 shadow-2xl">
+      <div class="mb-2 text-[10px] font-bold tracking-[.38em] text-lime-300">LAST LIGHT PROTOCOL</div>
+      <h1 class="text-4xl font-black leading-none tracking-tight text-white sm:text-5xl">DEAD<br><span class="text-lime-300">SECTOR 3D</span></h1>
+      <p class="mt-4 max-w-sm text-sm leading-6 text-slate-300">The city is gone. Keep moving, keep your weapon loaded, and make it through the night.</p>
+      <div class="mt-7 grid gap-3">
+        <button id="startSurvival" class="btn-primary rounded-lg px-5 py-3 text-sm font-extrabold tracking-widest">START SURVIVAL</button>
+        <button id="startFreeRoam" class="btn-secondary rounded-lg px-5 py-3 text-sm font-bold tracking-widest text-white">FREE ROAM</button>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="openShop" class="btn-secondary rounded-lg px-4 py-3 text-xs font-bold tracking-widest text-white">SHOP / UPGRADES</button>
+          <button id="openSettings" class="btn-secondary rounded-lg px-4 py-3 text-xs font-bold tracking-widest text-white">SETTINGS</button>
+        </div>
+      </div>
+      <div class="mt-6 border-t border-white/10 pt-4 text-[10px] tracking-widest text-slate-400">WASD MOVE · SHIFT SPRINT · SPACE JUMP</div>
+    </section>
+  </main>
+  <section id="hud" class="fixed inset-0 z-10 pointer-events-none hidden-ui">
+    <div id="hudTop" class="absolute left-0 right-0 top-0 flex items-start justify-between p-5">
+      <div id="hudStats" class="glass w-56 rounded-xl p-4">
+        <div class="mb-1 flex items-center justify-between"><span class="hud-label">Health</span><span id="healthText" class="text-xs font-bold text-white">100 / 100</span></div>
+        <div class="bar-track mb-3 h-2 overflow-hidden rounded-full"><div id="healthBar" class="h-full rounded-full bg-lime-400" style="width:100%"></div></div>
+        <div class="mb-1 flex items-center justify-between"><span class="hud-label">Stamina</span><span id="staminaText" class="text-xs font-bold text-white">100%</span></div>
+        <div class="bar-track h-1.5 overflow-hidden rounded-full"><div id="staminaBar" class="h-full rounded-full bg-sky-300" style="width:100%"></div></div>
+        <div class="mt-3 flex justify-between text-xs text-slate-300"><span>MEDKITS <b id="medkitCount" class="text-white">1</b></span><span>COINS <b id="coinCountHud" class="text-lime-300">0</b></span></div>
+      </div>
+      <div class="glass rounded-xl px-5 py-3 text-center"><div class="hud-label">Sector status</div><div id="waveText" class="mt-1 text-xl font-black text-white">WAVE 1</div><div id="timerText" class="mt-1 text-xs tracking-wider text-slate-300">00:00</div></div>
+      <div class="glass rounded-xl p-2"><canvas id="minimap" width="180" height="180"></canvas></div>
+    </div>
+    <div class="absolute bottom-5 left-5"><div class="glass rounded-xl px-4 py-3"><div class="hud-label">Current weapon</div>
+      <div class="mt-1 flex items-end gap-3"><span id="weaponName" class="text-lg font-black text-white">PISTOL</span><span id="ammoText" class="text-sm font-bold text-lime-300">12 / 48</span></div>
+      <div id="reloadText" class="hidden-ui mt-1 text-[10px] font-bold tracking-widest text-amber-300">RELOADING...</div>
+    </div></div>
+    <div class="absolute bottom-5 right-5 text-right"><div class="glass rounded-xl px-4 py-3"><div class="hud-label">Eliminations</div><div id="killText" class="mt-1 text-2xl font-black text-white">0</div><div class="text-[10px] tracking-wider text-slate-400">XP <span id="xpText" class="text-lime-300">0</span></div></div></div>
+    <div id="crosshair"></div>
+    <div id="controlsHint" class="absolute bottom-[92px] left-1/2 -translate-x-1/2 rounded-full bg-black/45 px-4 py-2 text-[10px] tracking-wider text-slate-300">CLICK FIRE · RIGHT-DRAG AIM · R RELOAD · E LOOT · Q MEDKIT · 1 / 2 / 3 WEAPONS · ESC PAUSE</div>
+    <div id="interactionHint" class="hidden-ui absolute left-1/2 top-[62%] -translate-x-1/2 rounded-full border border-lime-300/30 bg-black/70 px-4 py-2 text-xs font-bold tracking-widest text-lime-200">[ E ] OPEN SUPPLY CRATE</div>
+    <div id="mobileControls" class="pointer-events-auto absolute inset-0">
+      <div id="joystick" class="touch-button absolute bottom-8 left-6 h-28 w-28 rounded-full border border-white/25 bg-white/10"><div id="stick" class="absolute left-1/2 top-1/2 h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/30 bg-white/30"></div></div>
+      <button id="fireTouch" class="touch-button absolute bottom-10 right-6 h-20 w-20 rounded-full border border-lime-200/50 bg-lime-300/25 text-xs font-black tracking-widest text-lime-100">FIRE</button>
+      <button id="jumpTouch" class="touch-button absolute bottom-36 right-8 h-12 w-12 rounded-full bg-white/15 text-[10px] font-bold text-white">JUMP</button>
+      <button id="reloadTouch" class="touch-button absolute bottom-52 right-8 h-12 w-12 rounded-full bg-white/15 text-[10px] font-bold text-white">RELOAD</button>
+      <button id="interactTouch" class="touch-button absolute bottom-36 right-24 h-12 w-12 rounded-full bg-white/15 text-[9px] font-bold text-white">LOOT</button>
+    </div>
+  </section>
+  <div id="pause" class="fixed inset-0 z-30 hidden items-center justify-center bg-black/65 p-4"><div class="glass w-full max-w-sm rounded-2xl p-8 text-center">
+    <div class="text-xs tracking-[.3em] text-lime-300">FIELD PAUSED</div><h2 class="mt-2 text-3xl font-black text-white">TAKE A BREATH</h2>
+    <button id="resumeGame" class="btn-primary mt-7 w-full rounded-lg px-5 py-3 text-sm font-extrabold tracking-widest">RESUME</button>
+    <button id="quitGame" class="btn-secondary mt-3 w-full rounded-lg px-5 py-3 text-sm font-bold tracking-widest text-white">RETURN TO MENU</button>
+  </div></div>
+  <div id="gameOver" class="fixed inset-0 z-30 hidden items-center justify-center bg-black/75 p-4"><div class="glass w-full max-w-sm rounded-2xl p-8 text-center">
+    <div class="text-xs tracking-[.3em] text-rose-300">SIGNAL LOST</div><h2 class="mt-2 text-4xl font-black text-white">YOU FELL</h2>
+    <div class="mt-5 grid grid-cols-2 gap-3 text-left text-xs text-slate-300"><div class="rounded-lg bg-white/5 p-3">ELIMINATIONS <b id="finalKills" class="float-right text-white">0</b></div><div class="rounded-lg bg-white/5 p-3">REACHED <b id="finalWave" class="float-right text-white">1</b></div></div>
+    <button id="restartGame" class="btn-primary mt-6 w-full rounded-lg px-5 py-3 text-sm font-extrabold tracking-widest">TRY AGAIN</button>
+    <button id="gameOverMenu" class="btn-secondary mt-3 w-full rounded-lg px-5 py-3 text-sm font-bold tracking-widest text-white">RETURN TO MENU</button>
+  </div></div>
+  <div id="settingsModal" class="fixed inset-0 z-30 hidden items-center justify-center bg-black/70 p-4"><div class="glass w-full max-w-md rounded-2xl p-7">
+    <div class="mb-5 flex items-center justify-between"><h2 class="text-xl font-black tracking-widest text-white">SETTINGS</h2><button data-close="settingsModal" class="text-slate-400">✕</button></div>
+    <label class="mb-4 block text-xs font-bold tracking-widest text-slate-300">GRAPHICS QUALITY<select id="qualitySelect" class="mt-2 w-full rounded-lg border border-white/10 bg-[#11191b] px-3 py-3 text-sm text-white"><option value="low">Low — performance</option><option value="medium">Medium</option><option value="high">High — sharper</option></select></label>
+    <label class="mb-5 block text-xs font-bold tracking-widest text-slate-300">ATMOSPHERE<select id="atmosphereSelect" class="mt-2 w-full rounded-lg border border-white/10 bg-[#11191b] px-3 py-3 text-sm text-white"><option value="night">Foggy night</option><option value="day">Overcast day</option></select></label>
+    <button id="saveSettings" class="btn-primary w-full rounded-lg px-4 py-3 text-xs font-extrabold tracking-widest">APPLY SETTINGS</button>
+  </div></div>
+  <div id="shopModal" class="fixed inset-0 z-30 hidden items-center justify-center bg-black/70 p-4"><div class="glass w-full max-w-lg rounded-2xl p-7">
+    <div class="mb-2 flex items-center justify-between"><h2 class="text-xl font-black tracking-widest text-white">FIELD SUPPLIES</h2><button data-close="shopModal" class="text-slate-400">✕</button></div>
+    <div class="mb-5 text-xs text-slate-400">DEMO COINS <b id="shopCoins" class="text-lime-300">0</b> · Purchases are saved on this device.</div>
+    <div class="grid gap-3">
+      <button data-buy="damage" class="btn-secondary flex items-center justify-between rounded-lg p-4 text-left"><span><b class="block text-sm text-white">Weapon damage</b><small class="text-slate-400">Permanent +15% damage</small></span><b class="text-lime-300">80 ◈</b></button>
+      <button data-buy="health" class="btn-secondary flex items-center justify-between rounded-lg p-4 text-left"><span><b class="block text-sm text-white">Reinforced vest</b><small class="text-slate-400">Permanent +20 max health</small></span><b class="text-lime-300">100 ◈</b></button>
+      <button data-buy="medkit" class="btn-secondary flex items-center justify-between rounded-lg p-4 text-left"><span><b class="block text-sm text-white">Medkit</b><small class="text-slate-400">Restore 45 health in the field</small></span><b class="text-lime-300">35 ◈</b></button>
+      <button data-buy="ammo" class="btn-secondary flex items-center justify-between rounded-lg p-4 text-left"><span><b class="block text-sm text-white">Ammo bundle</b><small class="text-slate-400">Refill all weapons</small></span><b class="text-lime-300">25 ◈</b></button>
+    </div><div id="shopMessage" class="mt-4 min-h-5 text-center text-xs text-lime-200"></div>
+  </div></div>
+
+  <script type="module">
+    (async()=>{
+      const fail=()=>{const e=document.getElementById('webglError');e.classList.remove('hidden');e.classList.add('flex')};
+      try{
+        if(!window.WebGLRenderingContext)throw new Error('WebGL not supported');
+        const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js');
+        boot(THREE);
+      }catch(e){console.error('Unable to initialize game:',e);fail()}
+
+      function boot(T){
+        const canvas=document.getElementById('gameCanvas'),$=id=>document.getElementById(id);
+        let renderer;
+        try{
+          const probe=document.createElement('canvas');
+          if(!(probe.getContext('webgl')||probe.getContext('experimental-webgl')))throw new Error('WebGL context unavailable');
+          renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false});
+        }catch(e){console.error('WebGL renderer creation failed:',e);fail();return}
+
+        const scene=new T.Scene(),camera=new T.PerspectiveCamera(62,innerWidth/innerHeight,.1,260),clock=new T.Clock();
+        const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),rand=(a,b)=>a+Math.random()*(b-a);
+        const saved=(()=>{try{return JSON.parse(localStorage.getItem('deadSectorSave')||'{}')}catch{return {}}})();
+        const settings={quality:saved.quality||'medium',atmosphere:saved.atmosphere||'night'};
+        const upgrades={damage:saved.damage||0,health:saved.health||0,coins:saved.coins??80};
+        const S={phase:'menu',mode:'survival',time:0,kills:0,xp:0,wave:1,health:100+upgrades.health*20,maxHealth:100+upgrades.health*20,stamina:100,medkits:1,coins:upgrades.coins,yaw:0,pitch:.15,jump:0,onGround:true,fire:0,spawn:0,spawned:0,goal:5,break:0,reload:0,reloadDuration:0,seconds:0,target:null};
+        const weapons=[
+          {name:'PISTOL',mag:12,ammo:12,reserve:48,damage:25,rate:.28,reload:1.1,spread:.06,pellets:1,range:48},
+          {name:'RIFLE',mag:30,ammo:30,reserve:120,damage:18,rate:.105,reload:1.45,spread:.045,pellets:1,range:62},
+          {name:'SHOTGUN',mag:6,ammo:6,reserve:30,damage:13,rate:.72,reload:1.55,spread:.22,pellets:7,range:26}
+        ];
+        let wi=0,audio=null,jumpQueued=false,stickId=null,stickVec={x:0,y:0},pointer=null;
+        const keys={},zombies=[],crates=[],sparks=[],tracers=[],obstacles=[];
+        const sceneFog=new T.FogExp2(0x101a1c,.012);scene.fog=sceneFog;scene.background=new T.Color(0x101a1c);
+        const ambient=new T.AmbientLight(0xb0c4ba,.68);scene.add(ambient);
+        const sun=new T.DirectionalLight(0xd6e8c8,1.25);sun.position.set(-25,45,30);scene.add(sun);
+        const material=(color,emissive=0)=>new T.MeshStandardMaterial({color,roughness:.9,emissive,emissiveIntensity:.5});
+        const M={ground:material(0x303a37),road:material(0x202829),line:material(0x879080),
+          buildings:[material(0x394442),material(0x414946),material(0x353d3c),material(0x4b514a)],
+          trunk:material(0x493d2e),leaves:material(0x455b43),crate:material(0x5e6846),
+          player:material(0x728b6a),jacket:material(0x34443c),skin:material(0xa98568),weapon:material(0x202629),
+          zombie:material(0x6c8574),runner:material(0x9a7659),tank:material(0x72746c),
+          eye:new T.MeshStandardMaterial({color:0xb9ff6a,emissive:0x92ff38,emissiveIntensity:1.3}),
+          barBack:new T.MeshBasicMaterial({color:0x171b18,side:T.DoubleSide}),bar:new T.MeshBasicMaterial({color:0xb8ee62,side:T.DoubleSide})};
+        const boxGeo=new T.BoxGeometry(1,1,1),headGeo=new T.SphereGeometry(.22,8,6),limbGeo=new T.CylinderGeometry(.12,.16,.62,6),torsoGeo=new T.CylinderGeometry(.18,.22,.72,7);
+        const ground=new T.Mesh(new T.PlaneGeometry(240,240),M.ground);ground.rotation.x=-Math.PI/2;ground.position.y=-.05;scene.add(ground);
+        const grid=new T.GridHelper(200,80,0x748176,0x46514d);grid.position.y=-.035;grid.material.transparent=true;grid.material.opacity=.24;scene.add(grid);
+
+        function building(x,z,w,d,h){const b=new T.Mesh(boxGeo,M.buildings[Math.random()*M.buildings.length|0]);b.position.set(x,h/2,z);b.scale.set(w,h,d);scene.add(b);obstacles.push({x,z,hw:w/2,hd:d/2});
+          const windows=new T.Mesh(boxGeo,new T.MeshBasicMaterial({color:0x83928a,transparent:true,opacity:.14}));windows.position.set(x,h*.55,z-d*.501);windows.scale.set(w*.72,h*.55,.025);scene.add(windows)}
+        for(let i=-3;i<=3;i++){const n=i*25;if(Math.abs(n)>12){building(n,-25,rand(10,16),rand(10,14),rand(8,22));building(n,25,rand(10,16),rand(10,14),rand(9,25));building(-25,n,rand(10,15),rand(10,15),rand(8,20));building(25,n,rand(10,15),rand(10,15),rand(8,24))}}
+        for(let n=-2;n<=2;n++){let a=new T.Mesh(new T.PlaneGeometry(7,200),M.road),b=new T.Mesh(new T.PlaneGeometry(200,7),M.road);a.rotation.x=b.rotation.x=-Math.PI/2;a.position.set(n*25,.005,0);b.position.set(0,.006,n*25);scene.add(a,b)}
+        for(let i=-90;i<=90;i+=12){const a=new T.Mesh(new T.PlaneGeometry(.16,4),M.line),b=new T.Mesh(new T.PlaneGeometry(4,.16),M.line);a.rotation.x=b.rotation.x=-Math.PI/2;a.position.set(.1,.012,i);b.position.set(i,.012,.1);scene.add(a,b)}
+        const trees=[];for(let i=0;i<130;i++){const x=rand(-94,94),z=rand(-94,94);if(Math.abs(x%25)<7||Math.abs(z%25)<7||Math.hypot(x,z)<14)continue;trees.push({x,z,h:rand(2.7,4.6),s:rand(.8,1.4)})}
+        if(trees.length){const trunks=new T.InstancedMesh(new T.CylinderGeometry(.18,.28,1,5),M.trunk,trees.length),crowns=new T.InstancedMesh(new T.ConeGeometry(.95,1.9,6),M.leaves,trees.length),o=new T.Object3D();trees.forEach((t,i)=>{o.position.set(t.x,t.h*.34,t.z);o.scale.set(t.s,t.h*.68,t.s);o.updateMatrix();trunks.setMatrixAt(i,o.matrix);o.position.set(t.x,t.h*.78,t.z);o.scale.set(t.s,t.s,t.s);o.updateMatrix();crowns.setMatrixAt(i,o.matrix)});scene.add(trunks,crowns)}
+
+        function makeCharacter(mat,type='player'){
+          const root=new T.Group(),body=new T.Group();root.add(body);
+          const torso=new T.Mesh(torsoGeo,mat);torso.position.y=.98;body.add(torso);
+          const head=new T.Mesh(headGeo,type==='player'?M.skin:mat);head.position.y=1.52;body.add(head);
+          const la=new T.Mesh(limbGeo,mat),ra=new T.Mesh(limbGeo,mat);la.position.set(-.34,1.02,0);ra.position.set(.34,1.02,0);body.add(la,ra);
+          const ll=new T.Mesh(limbGeo,M.jacket),rl=new T.Mesh(limbGeo,M.jacket);ll.position.set(-.16,.4,0);rl.position.set(.16,.4,0);body.add(ll,rl);
+          let gun=null;if(type==='player'){gun=new T.Mesh(new T.BoxGeometry(.12,.12,.65),M.weapon);gun.position.set(.33,1.06,-.4);body.add(gun)}
+          return{root,body,head,la,ra,ll,rl,gun,walk:0}
+        }
+        const pm=makeCharacter(M.player);scene.add(pm.root);pm.root.position.set(0,0,0);const player=pm.root;
+        function makeCrate(x,z){const root=new T.Group(),base=new T.Mesh(boxGeo,M.crate),stripe=new T.Mesh(boxGeo,M.line);base.scale.set(.9,.7,.8);base.position.y=.38;stripe.scale.set(.94,.08,.12);stripe.position.y=.4;root.add(base,stripe);const glow=new T.PointLight(0xc7f36b,.65,5);glow.position.y=1.25;root.add(glow);root.position.set(x,0,z);scene.add(root);crates.push({root,used:false})}
+        [[9,8],[-12,7],[11,-15],[-9,-17],[32,8],[-34,-12]].forEach(p=>makeCrate(...p));
+
+        function applyAtmosphere(){const night=settings.atmosphere==='night',c=night?0x101a1c:0x9aa7a0;scene.background.setHex(c);sceneFog.color.setHex(c);sceneFog.density=night?.012:.006;ambient.intensity=night?.68:1.05;sun.intensity=night?1.25:1.8;sun.color.setHex(night?0xd6e8c8:0xffe7c1)}
+        function resize(){renderer.setPixelRatio(settings.quality==='low'?1:settings.quality==='medium'?Math.min(devicePixelRatio,1.5):Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+        addEventListener('resize',resize);resize();
+        function persist(){try{localStorage.setItem('deadSectorSave',JSON.stringify({...upgrades,coins:S.coins,...settings}))}catch(e){console.warn('Save data could not be stored:',e)}}
+        function audioStart(){if(!audio){try{audio=new(window.AudioContext||window.webkitAudioContext)()}catch(e){console.warn('Web Audio unavailable:',e)}}if(audio?.state==='suspended')audio.resume().catch(()=>{})}
+        function tone(f,d,type='square',vol=.035){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}
+        function show(id){$(id).classList.remove('hidden');$(id).classList.add('flex')}
+        function hide(id){$(id).classList.add('hidden');$(id).classList.remove('flex')}
+        function start(mode){audioStart();S.phase='playing';S.mode=mode;S.time=0;S.seconds=0;S.kills=0;S.xp=0;S.wave=1;S.spawned=0;S.goal=mode==='survival'?5:Infinity;S.spawn=1.5;S.break=0;S.health=S.maxHealth;S.stamina=100;S.yaw=0;S.pitch=.15;S.jump=0;S.onGround=true;S.reload=0;S.fire=0;weapons.forEach(w=>{w.ammo=w.mag;w.reserve=Math.max(w.reserve,w.mag*3)});wi=0;player.position.set(0,0,0);zombies.splice(0).forEach(z=>scene.remove(z.root));$('menu').classList.add('hidden-ui');$('hud').classList.remove('hidden-ui');hide('pause');hide('gameOver');hud()}
+        function menu(){S.phase='menu';$('menu').classList.remove('hidden-ui');$('hud').classList.add('hidden-ui');hide('pause');hide('gameOver')}
+        function pause(){if(S.phase==='playing'){S.phase='paused';show('pause')}}
+        function resume(){if(S.phase==='paused'){S.phase='playing';hide('pause');audioStart()}}
+
+        function spawnZombie(){if(zombies.length>=22)return;const a=rand(0,Math.PI*2),d=rand(20,34),x=clamp(player.position.x+Math.cos(a)*d,-96,96),zpos=clamp(player.position.z+Math.sin(a)*d,-96,96),r=Math.random(),type=S.wave>=4&&r<.12?'tank':r<.32?'runner':'normal',m=type==='tank'?M.tank:type==='runner'?M.runner:M.zombie,model=makeCharacter(m,'zombie'),scale=type==='tank'?1.55:type==='runner'?.88:1;model.root.scale.setScalar(scale);model.root.position.set(x,0,zpos);model.head.material=m;for(const sx of [-.09,.09]){const eye=new T.Mesh(new T.SphereGeometry(.035,5,4),M.eye);eye.position.set(sx,1.55,-.19);model.body.add(eye)}const back=new T.Mesh(new T.PlaneGeometry(.9,.1),M.barBack),front=new T.Mesh(new T.PlaneGeometry(.86,.065),M.bar),bar=new T.Group();bar.add(back,front);back.position.z=-.01;front.position.z=.005;bar.position.y=2.15*scale;model.root.add(bar);scene.add(model.root);const hp=type==='tank'?220:type==='runner'?55:85;zombies.push({root:model.root,model,type,hp,maxHp:hp,speed:type==='tank'?1.65:type==='runner'?4.1:2.25,damage:type==='tank'?20:type==='runner'?9:12,attack:0,bar,front,flash:0})}
+        function spark(pos,color=0xcaff72){const mesh=new T.Mesh(new T.SphereGeometry(.07,5,4),new T.MeshBasicMaterial({color}));mesh.position.copy(pos);scene.add(mesh);sparks.push({mesh,life:.25,max:.25,vel:vec(rand(-2,2),rand(.5,3),rand(-2,2))})}
+        function tracer(a,b){const geometry=new T.BufferGeometry().setFromPoints([a,b]),line=new T.Line(geometry,new T.LineBasicMaterial({color:0xcaff72,transparent:true,opacity:.9}));scene.add(line);tracers.push({line,life:.09})}
+        function killed(z){const i=zombies.indexOf(z);if(i<0)return;zombies.splice(i,1);scene.remove(z.root);for(let n=0;n<4;n++)spark(z.root.position.clone().add(vec(rand(-.5,.5),rand(.4,1.8),rand(-.5,.5))));S.kills++;S.xp+=z.type==='tank'?45:z.type==='runner'?18:12;S.coins+=z.type==='tank'?18:z.type==='runner'?8:5;upgrades.coins=S.coins;persist();tone(320,.1,'triangle',.04)}
+        function shoot(){if(S.phase!=='playing'||S.fire>0||S.reload>0)return;const w=weapons[wi];if(!w.ammo){tone(130,.07);if(w.reserve)reload();return}w.ammo--;S.fire=w.rate;audioStart();tone(wi===2?95:wi===1?155:210,.075,'sawtooth',.055);const dir=new T.Vector3();camera.getWorldDirection(dir);const origin=camera.position.clone();let any=false;for(let p=0;p<w.pellets;p++){const d=dir.clone().add(vec(rand(-w.spread,w.spread),rand(-w.spread,w.spread),rand(-w.spread,w.spread))).normalize();let best=null,bestD=Infinity;for(const z of zombies){const to=z.root.position.clone().add(vec(0,1,0)).sub(origin),along=to.dot(d);if(along<0||along>w.range)continue;const dist=to.sub(d.clone().multiplyScalar(along)).length();if(dist<(z.type==='tank'?1.15:.72)&&along<bestD){best=z;bestD=along}}const end=origin.clone().add(d.multiplyScalar(best?bestD:w.range));tracer(origin,end);if(best){best.hp-=w.damage*(1+upgrades.damage*.15)*(best.type==='tank'?.86:1);best.flash=.1;any=true;spark(end);if(best.hp<=0)killed(best)}}if(any)tone(540,.045,'triangle',.025);hud()}
+        function reload(){const w=weapons[wi];if(S.reload>0||w.ammo>=w.mag||w.reserve<=0)return;S.reload=w.reload;S.reloadDuration=w.reload;tone(260,.05,'triangle',.02)}
+        function finishReload(){const w=weapons[wi],n=Math.min(w.mag-w.ammo,w.reserve);w.ammo+=n;w.reserve-=n;S.reload=0;S.reloadDuration=0}
+        function medkit(){if(S.medkits&&S.health<S.maxHealth){S.medkits--;S.health=Math.min(S.maxHealth,S.health+45);tone(620,.16,'sine',.035)}}
+        function nearestCrate(){let result=null,distance=4;for(const c of crates){if(c.used)continue;const d=c.root.position.distanceTo(player.position);if(d<distance){distance=d;result=c}}return result}
+        function interact(){const c=S.target||nearestCrate();if(!c)return;c.used=true;c.root.visible=false;S.medkits++;S.coins+=15;upgrades.coins=S.coins;weapons.forEach(w=>w.reserve+=w.mag*2);persist();tone(720,.13,'sine',.04);hud()}
+        function updatePlayer(dt){const f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-stickVec.y,s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+stickVec.x,moving=f!==0||s!==0,sprint=(keys.ShiftLeft||keys.ShiftRight)&&S.stamina>0&&moving;S.stamina=clamp(S.stamina+(sprint?-30:19)*dt,0,100);const speed=sprint?8.2:4.5,forward=vec(Math.sin(S.yaw),0,-Math.cos(S.yaw)),right=vec(Math.cos(S.yaw),0,Math.sin(S.yaw)),move=forward.multiplyScalar(f).add(right.multiplyScalar(s));if(move.lengthSq()>1)move.normalize();player.position.addScaledVector(move,speed*dt);player.position.x=clamp(player.position.x,-105,105);player.position.z=clamp(player.position.z,-105,105);
+          if(moving){pm.root.rotation.y=Math.atan2(move.x,move.z);pm.walk+=dt*(sprint?13:8);pm.ll.rotation.x=Math.sin(pm.walk)*.58;pm.rl.rotation.x=-Math.sin(pm.walk)*.58;pm.la.rotation.x=-Math.sin(pm.walk)*.3;pm.ra.rotation.x=Math.sin(pm.walk)*.3}else{pm.ll.rotation.x*=.85;pm.rl.rotation.x*=.85}
+          if((keys.Space||jumpQueued)&&S.onGround){S.jump=7.2;S.onGround=false}jumpQueued=false;if(!S.onGround){S.jump-=18*dt;player.position.y+=S.jump*dt;if(player.position.y<=0){player.position.y=0;S.jump=0;S.onGround=true}}
+          const distance=S.aim?4:6.5,target=player.position.clone().add(vec(0,1.2,0)),offset=vec(Math.sin(S.yaw)*distance,S.aim?2.2:3.25,Math.cos(S.yaw)*distance);camera.position.lerp(target.clone().add(offset),1-Math.exp(-8*dt));camera.lookAt(target.clone().add(vec(-Math.sin(S.yaw)*5,S.pitch*2,-Math.cos(S.yaw)*5)));pm.gun.scale.z=wi===2?1.35:wi===1?1.45:1}
+        function updateZombies(dt){for(const z of [...zombies]){const toward=player.position.clone().sub(z.root.position);toward.y=0;const distance=toward.length();if(distance>1.45){toward.normalize();const steer=toward.clone();for(const o of obstacles){const dx=z.root.position.x-o.x,dz=z.root.position.z-o.z;if(Math.abs(dx)<o.hw+1.2&&Math.abs(dz)<o.hd+1.2){const av=vec(Math.sign(dx||1)*(o.hw+1.4-Math.abs(dx)),0,Math.sign(dz||1)*(o.hd+1.4-Math.abs(dz)));if(av.length()<3.5)steer.add(av.normalize().multiplyScalar(1.6))}}steer.normalize();z.root.position.addScaledVector(steer,z.speed*dt);z.root.rotation.y=Math.atan2(steer.x,steer.z)+Math.PI;z.model.walk+=dt*(z.type==='runner'?11:6);z.model.ll.rotation.x=Math.sin(z.model.walk)*.65;z.model.rl.rotation.x=-Math.sin(z.model.walk)*.65;z.model.la.rotation.x=-Math.sin(z.model.walk)*.45;z.model.ra.rotation.x=Math.sin(z.model.walk)*.45}else{z.attack-=dt;if(z.attack<=0){S.health=Math.max(0,S.health-z.damage);z.attack=z.type==='tank'?1.45:1.05;tone(80,.11,'sawtooth',.045)}}z.bar.lookAt(camera.position);const ratio=clamp(z.hp/z.maxHp,0,1);z.front.scale.x=ratio;z.front.position.x=-(1-ratio)*.43;if(z.flash>0)z.flash-=dt}}
+        function spawns(dt){if(S.mode==='free'){S.spawn-=dt;if(S.spawn<=0){spawnZombie();S.spawn=rand(2.6,5.2)}return}if(S.break>0){S.break-=dt;if(S.break<=0){S.wave++;S.spawned=0;S.goal=5+S.wave*2;S.spawn=1.2}return}S.spawn-=dt;if(S.spawned<S.goal&&S.spawn<=0){spawnZombie();S.spawned++;S.spawn=Math.max(.42,1.55-S.wave*.035)}if(S.spawned>=S.goal&&!zombies.length)S.break=3.5}
+        function effects(dt){for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.life-=dt;s.mesh.position.addScaledVector(s.vel,dt);s.vel.y-=5*dt;s.mesh.scale.setScalar(Math.max(.01,s.life/s.max));if(s.life<=0){scene.remove(s.mesh);sparks.splice(i,1)}}for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.life-=dt;t.line.material.opacity=Math.max(0,t.life/.09);if(t.life<=0){scene.remove(t.line);t.line.geometry.dispose();t.line.material.dispose();tracers.splice(i,1)}}}
+        function hud(){const pct=S.health/S.maxHealth*100;$('healthBar').style.width=pct+'%';$('healthBar').className='h-full rounded-full '+(pct<30?'bg-rose-400':pct<60?'bg-amber-300':'bg-lime-400');$('healthText').textContent=`${Math.ceil(S.health)} / ${S.maxHealth}`;$('staminaBar').style.width=S.stamina+'%';$('staminaText').textContent=Math.floor(S.stamina)+'%';$('medkitCount').textContent=S.medkits;$('coinCountHud').textContent=S.coins;$('weaponName').textContent=weapons[wi].name;$('ammoText').textContent=`${weapons[wi].ammo} / ${weapons[wi].reserve}`;$('reloadText').classList.toggle('hidden-ui',S.reload<=0);$('waveText').textContent=S.mode==='free'?'FREE ROAM':`WAVE ${S.wave}`;$('killText').textContent=S.kills;$('xpText').textContent=S.xp;const m=Math.floor(S.seconds/60),s=Math.floor(S.seconds%60);$('timerText').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;$('crosshair').classList.toggle('aiming',S.aim);S.target=nearestCrate();$('interactionHint').classList.toggle('hidden-ui',!S.target)}
+        function minimap(){const c=$('minimap'),ctx=c.getContext('2d');if(!ctx)return;const w=c.width,h=c.height,k=1.55;ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(w/2,h/2);ctx.fillStyle='rgba(10,16,17,.88)';ctx.beginPath();ctx.arc(0,0,w/2-2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(182,209,170,.2)';for(let i=-100;i<=100;i+=25){ctx.beginPath();ctx.moveTo(i*k,-120);ctx.lineTo(i*k,120);ctx.stroke();ctx.beginPath();ctx.moveTo(-120,i*k);ctx.lineTo(120,i*k);ctx.stroke()}for(const z of zombies){const x=(z.root.position.x-player.position.x)*k,y=(z.root.position.z-player.position.z)*k;ctx.fillStyle=z.type==='tank'?'#ff976a':'#ed6e63';ctx.beginPath();ctx.arc(x,y,z.type==='tank'?4:2.8,0,Math.PI*2);ctx.fill()}for(const c of crates)if(!c.used){ctx.fillStyle='#c7f36b';ctx.fillRect((c.root.position.x-player.position.x)*k-2,(c.root.position.z-player.position.z)*k-2,4,4)}ctx.rotate(-S.yaw);ctx.fillStyle='#e6ffb5';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore()}
+        function endGame(){S.phase='gameover';$('finalKills').textContent=S.kills;$('finalWave').textContent=S.wave;show('gameOver');persist()}
+        let menuTime=0;
+        function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.05);if(S.phase==='playing'){S.time+=dt;S.seconds+=dt;S.fire=Math.max(0,S.fire-dt);if(S.reload>0){S.reload-=dt;if(S.reload<=0)finishReload()}updatePlayer(dt);spawns(dt);updateZombies(dt);effects(dt);if(S.health<=0)endGame();hud();minimap()}else if(S.phase==='menu'){menuTime+=dt;player.position.set(Math.sin(menuTime*.35)*5,0,Math.cos(menuTime*.35)*5);pm.root.rotation.y=menuTime*.35+Math.PI;pm.walk+=dt*4;pm.ll.rotation.x=Math.sin(pm.walk)*.35;pm.rl.rotation.x=-Math.sin(pm.walk)*.35;camera.position.lerp(vec(0,7,17),1-Math.exp(-2*dt));camera.lookAt(0,1,0);effects(dt)}else effects(dt);try{renderer.render(scene,camera)}catch(e){console.error('Rendering failed:',e);S.phase='error';fail()}}
+        tick();
+
+        function switchWeapon(n){if(n<0||n>=weapons.length)return;wi=n;S.reload=0;hud()}
+        addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Escape')S.phase==='playing'?pause():S.phase==='paused'?resume():null;if(S.phase==='playing'){if(e.code==='KeyR')reload();if(e.code==='KeyE')interact();if(e.code==='KeyQ')medkit();if(e.code==='Digit1')switchWeapon(0);if(e.code==='Digit2')switchWeapon(1);if(e.code==='Digit3')switchWeapon(2);if(e.code==='Space')jumpQueued=true}},{passive:false});
+        addEventListener('keyup',e=>keys[e.code]=false);
+        canvas.addEventListener('contextmenu',e=>e.preventDefault());
+        canvas.addEventListener('pointerdown',e=>{if(S.phase!=='playing')return;audioStart();if(e.button===2){S.aim=true;canvas.setPointerCapture(e.pointerId)}pointer={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,button:e.button};if(e.button===1)canvas.setPointerCapture(e.pointerId)});
+        canvas.addEventListener('pointermove',e=>{if(!pointer||pointer.id!==e.pointerId)return;const dx=e.clientX-pointer.lx,dy=e.clientY-pointer.ly;if(Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>4)pointer.moved=true;if(pointer.button===2||pointer.button===1||pointer.moved){S.yaw-=dx*.006;S.pitch=clamp(S.pitch-dy*.003,-.5,.65)}pointer.lx=e.clientX;pointer.ly=e.clientY});
+        canvas.addEventListener('pointerup',e=>{if(!pointer||pointer.id!==e.pointerId)return;if(pointer.button===0&&!pointer.moved)shoot();if(pointer.button===2)S.aim=false;pointer=null});
+        canvas.addEventListener('pointercancel',()=>{pointer=null;S.aim=false});
+        const joy=$('joystick'),stick=$('stick');
+        function moveStick(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=r.width*.34,ratio=Math.min(1,max/(len||1)),x=dx*ratio,y=dy*ratio;stickVec={x:x/max,y:y/max};stick.style.transform=`translate(calc(-50% + ${x}px),calc(-50% + ${y}px))`}
+        joy.addEventListener('pointerdown',e=>{stickId=e.pointerId;joy.setPointerCapture(e.pointerId);moveStick(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===stickId)moveStick(e)});const release=()=>{stickId=null;stickVec={x:0,y:0};stick.style.transform='translate(-50%,-50%)'};joy.addEventListener('pointerup',release);joy.addEventListener('pointercancel',release);
+        $('fireTouch').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});$('fireTouch').addEventListener('pointermove',e=>{if(e.buttons)shoot()});$('jumpTouch').addEventListener('pointerdown',e=>{e.preventDefault();jumpQueued=true});$('reloadTouch').addEventListener('pointerdown',e=>{e.preventDefault();reload()});$('interactTouch').addEventListener('pointerdown',e=>{e.preventDefault();interact()});
+        $('startSurvival').onclick=()=>start('survival');$('startFreeRoam').onclick=()=>start('free');$('resumeGame').onclick=resume;$('quitGame').onclick=menu;$('restartGame').onclick=()=>start(S.mode);$('gameOverMenu').onclick=menu;
+        $('openSettings').onclick=()=>{$('qualitySelect').value=settings.quality;$('atmosphereSelect').value=settings.atmosphere;show('settingsModal')};
+        $('saveSettings').onclick=()=>{settings.quality=$('qualitySelect').value;settings.atmosphere=$('atmosphereSelect').value;applyAtmosphere();resize();persist();hide('settingsModal')};
+        $('openShop').onclick=()=>{S.coins=upgrades.coins;$('shopCoins').textContent=S.coins;$('shopMessage').textContent='';show('shopModal')};
+        document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hide(b.dataset.close));
+        document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const type=b.dataset.buy,cost={damage:80,health:100,medkit:35,ammo:25}[type];if(S.coins<cost){$('shopMessage').textContent='Not enough coins. Clear a few more threats.';return}S.coins-=cost;if(type==='damage')upgrades.damage++;if(type==='health'){upgrades.health++;S.maxHealth+=20;S.health=Math.min(S.maxHealth,S.health+20)}if(type==='medkit')S.medkits++;if(type==='ammo')weapons.forEach(w=>w.reserve+=w.mag*3);upgrades.coins=S.coins;persist();$('shopCoins').textContent=S.coins;$('coinCountHud').textContent=S.coins;$('shopMessage').textContent=type==='damage'?'Weapon damage upgraded.':type==='health'?'Reinforced vest acquired.':type==='medkit'?'Medkit added to your pack.':'Ammo bundle added.';hud()});
+        $('qualitySelect').value=settings.quality;$('atmosphereSelect').value=settings.atmosphere;applyAtmosphere();
+      }
+    })();
+  </script>
+</body>
+</html>
