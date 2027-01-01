@@ -1,0 +1,18 @@
+{
+  "appId": "com.lasthope.lostcity",
+  "appName": "Last Hope: The Lost City",
+  "webDir": "dist",
+  "backgroundColor": "#111a19",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": []
+  },
+  "android": {
+    "backgroundColor": "#111a19",
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#111a19"
+  }
+}

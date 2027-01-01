@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Last Hope: The Lost City",
+  "short_name": "Last Hope",
+  "description": "Explore Asteria, find the survivors, and bring the lost city back to life.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#111a19",
+  "theme_color": "#111a19",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
