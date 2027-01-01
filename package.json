@@ -19,8 +19,8 @@
     "android:open": "cap open android",
     "ios:open": "cap open ios",
     "desktop:dev": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && cross-env LH_DEV=true electron .\"",
-    "desktop:linux": "npm run build && electron-builder --linux AppImage deb",
-    "desktop:windows": "npm run build && electron-builder --win nsis"
+    "desktop:linux": "npm run build && electron-builder --linux AppImage deb --publish never",
+    "desktop:windows": "npm run build && electron-builder --win nsis --publish never"
   },
   "dependencies": {
     "@capacitor/android": "9.2.1",
