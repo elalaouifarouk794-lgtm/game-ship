@@ -1,245 +1,209 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#080d10">
-  <title>DEAD SECTOR 3D</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root{color-scheme:dark}
-    *{box-sizing:border-box}
-    html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080d10;font-family:ui-sans-serif,system-ui,sans-serif}
-    button,select{font:inherit}
-    #gameCanvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-    .glass{background:rgba(9,15,18,.84);border:1px solid rgba(156,190,183,.18);backdrop-filter:blur(14px)}
-    .btn-primary{background:#c7f36b;color:#10150b;transition:transform .15s,filter .15s}
-    .btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
-    .btn-secondary{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13)}
-    .btn-secondary:hover{background:rgba(255,255,255,.13)}
-    .hidden-ui{display:none!important}
-    .hud-label{color:#9eaaa5;font-size:10px;letter-spacing:.17em;text-transform:uppercase}
-    .bar-track{background:rgba(255,255,255,.12)}
-    #crosshair{position:fixed;left:50%;top:50%;width:20px;height:20px;transform:translate(-50%,-50%);pointer-events:none;z-index:10}
-    #crosshair:before,#crosshair:after{content:"";position:absolute;background:#d8ff8b;box-shadow:0 0 7px #baff62}
-    #crosshair:before{width:2px;height:20px;left:9px}
-    #crosshair:after{height:2px;width:20px;top:9px}
-    #crosshair.aiming{transform:translate(-50%,-50%) scale(.66)}
-    #minimap{width:150px;height:150px;border:1px solid rgba(210,240,190,.4);border-radius:50%;background:rgba(4,9,10,.75)}
-    #mobileControls{display:none}
-    .touch-button{touch-action:none;user-select:none;-webkit-user-select:none}
-    @media(max-width:700px){
-      #minimap{width:104px;height:104px}#hudTop{padding:12px!important}
-      #hudStats{width:170px!important}#mobileControls{display:block}
-      #controlsHint{display:none}#menuCard{width:calc(100vw - 32px);padding:24px!important}
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111a19">
+<title>LAST HOPE: THE LOST CITY</title>
+<style>
+:root{--ink:#eef3e7;--muted:#a9b5a9;--lime:#d8f28b;--panel:rgba(15,24,22,.88);--line:rgba(225,241,207,.17)}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#182321;color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,select{font:inherit;color:inherit}button{cursor:pointer}#world{position:fixed;inset:0;width:100%;height:100%;display:block}
+.screen{position:fixed;inset:0;z-index:5;display:flex;align-items:center;padding:clamp(18px,5vw,76px);background:linear-gradient(90deg,rgba(8,15,14,.91),rgba(8,15,14,.55) 43%,rgba(8,15,14,.05))}
+.card{width:min(490px,100%);padding:clamp(24px,4vw,48px);background:linear-gradient(145deg,rgba(19,31,28,.94),rgba(11,17,17,.88));border:1px solid var(--line);box-shadow:0 24px 80px #0008;backdrop-filter:blur(16px);border-radius:8px}
+.eyebrow{font-size:10px;letter-spacing:.3em;color:var(--lime);font-weight:800}.title{font-size:clamp(38px,6vw,66px);line-height:.92;letter-spacing:-.06em;margin:15px 0}.title span{color:var(--lime)}.intro{max-width:370px;color:#c1cbc0;font-size:14px;line-height:1.75}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:27px}.btn{border:1px solid var(--line);background:#ffffff0b;padding:13px 15px;text-align:left;border-radius:4px;transition:.16s}.btn:hover{background:#ffffff16;border-color:#d8f28b99;transform:translateY(-1px)}.btn.primary{background:var(--lime);color:#182016;border-color:var(--lime);font-weight:850}.btn.primary:hover{filter:brightness(1.05)}.btn .sub{display:block;color:#aab8a7;font-size:10px;letter-spacing:.12em;margin-top:3px}.btn.primary .sub{color:#4b5c3a}.wide{grid-column:1/-1}.controls{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;color:#a6b1a5;font-size:10px;letter-spacing:.11em}
+.hidden{display:none!important}.hud{position:fixed;inset:0;z-index:3;pointer-events:none}.panel{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(9px);border-radius:5px}.topbar{position:absolute;left:18px;right:18px;top:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.stats{width:218px;padding:13px}.missionbox{width:min(360px,44vw);padding:13px 16px}.label{font-size:9px;letter-spacing:.18em;color:#9eaca0;text-transform:uppercase}.value{font-size:13px;font-weight:750}.bar{height:5px;background:#ffffff19;margin:5px 0 9px;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--lime);width:100%;transition:width .2s}.bar.blue i{background:#8ac8df}.mapbox{padding:7px}.mapbox canvas{display:block;width:132px;height:132px;border-radius:50%}#bottomLeft{position:absolute;bottom:18px;left:18px;padding:11px 14px;min-width:220px}.bottomRight{position:absolute;bottom:18px;right:18px;padding:10px 13px;text-align:right}.hint{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#e5efda;background:#101816d9;padding:9px 16px;border:1px solid var(--line);border-radius:99px;font-size:11px;letter-spacing:.08em}.centerToast{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%);background:#101816e8;padding:11px 18px;border:1px solid #d8f28b66;border-radius:4px;color:var(--lime);font-size:11px;letter-spacing:.14em;text-align:center;max-width:min(500px,90vw)}
+.modal{position:fixed;z-index:7;inset:0;background:#050908b9;display:flex;align-items:center;justify-content:center;padding:18px}.modalbox{width:min(600px,100%);max-height:88vh;overflow:auto;background:#111b19;border:1px solid var(--line);padding:24px;border-radius:7px;box-shadow:0 25px 90px #000a}.modalhead{display:flex;justify-content:space-between;align-items:start;margin-bottom:18px}.modalhead h2{margin:0;font-size:23px}.close{background:none;border:0;color:#aab7aa;font-size:20px}.characterGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px}.charCard{border:1px solid var(--line);background:#ffffff08;padding:13px;text-align:left;border-radius:4px}.charCard.selected{border-color:var(--lime);background:#d8f28b12}.portrait{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#142015;font-weight:900;margin-bottom:9px}.charCard b{display:block}.charCard small{display:block;color:#aeb9ad;margin-top:5px;line-height:1.45}.statline{display:flex;justify-content:space-between;color:#acb8ac;font-size:10px;margin-top:8px}.missionList{display:grid;gap:6px}.missionRow{display:flex;justify-content:space-between;gap:8px;padding:9px 11px;background:#ffffff07;border:1px solid #ffffff0b;color:#b5c0b4;font-size:12px}.missionRow.done{color:#d8f28b}.settingRow{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:12px 0;border-bottom:1px solid var(--line);color:#bdc7ba}.settingRow select{background:#1b2824;border:1px solid var(--line);padding:8px;border-radius:4px}
+.compat{position:fixed;inset:0;z-index:20;background:#111a19;color:white;display:grid;place-items:center;padding:24px}.compatBox{max-width:580px;background:#1a2825;padding:28px;border:1px solid #748272;border-radius:8px}.compat h2{margin-top:0}.compat p{line-height:1.7;color:#c5d0c4}
+@media(max-width:720px){.topbar{left:10px;right:10px;top:10px;gap:6px}.stats{width:164px;padding:9px}.missionbox{width:calc(100vw - 198px);padding:9px}.mapbox{display:none}#bottomLeft{left:10px;bottom:10px;min-width:180px}.bottomRight{right:10px;bottom:10px}.hint{bottom:104px;max-width:90vw;white-space:normal;text-align:center}.screen{padding:14px}.card{padding:23px}.actions{gap:7px}.btn{padding:11px}.title{font-size:45px}}
+</style>
 </head>
 <body>
-  <canvas id="gameCanvas" aria-label="Dead Sector 3D game"></canvas>
-  <div id="webglError" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#080d10] p-8 text-center">
-    <div class="max-w-lg"><div class="mb-3 text-xs tracking-[.35em] text-lime-300">DEAD SECTOR 3D</div>
-      <h1 class="mb-3 text-2xl font-black text-white">WebGL is unavailable</h1>
-      <p class="text-sm leading-6 text-slate-400">This game needs a browser with WebGL enabled. Try updating your browser or enabling hardware acceleration, then reload the page.</p>
-    </div>
-  </div>
-  <main id="menu" class="fixed inset-0 z-20 flex items-center justify-start bg-gradient-to-r from-[#070c0f]/95 via-[#070c0f]/65 to-transparent p-5 sm:p-10">
-    <section id="menuCard" class="glass w-[420px] max-w-full rounded-2xl p-9 shadow-2xl">
-      <div class="mb-2 text-[10px] font-bold tracking-[.38em] text-lime-300">LAST LIGHT PROTOCOL</div>
-      <h1 class="text-4xl font-black leading-none tracking-tight text-white sm:text-5xl">DEAD<br><span class="text-lime-300">SECTOR 3D</span></h1>
-      <p class="mt-4 max-w-sm text-sm leading-6 text-slate-300">The city is gone. Keep moving, keep your weapon loaded, and make it through the night.</p>
-      <div class="mt-7 grid gap-3">
-        <button id="startSurvival" class="btn-primary rounded-lg px-5 py-3 text-sm font-extrabold tracking-widest">START SURVIVAL</button>
-        <button id="startFreeRoam" class="btn-secondary rounded-lg px-5 py-3 text-sm font-bold tracking-widest text-white">FREE ROAM</button>
-        <div class="grid grid-cols-2 gap-3">
-          <button id="openShop" class="btn-secondary rounded-lg px-4 py-3 text-xs font-bold tracking-widest text-white">SHOP / UPGRADES</button>
-          <button id="openSettings" class="btn-secondary rounded-lg px-4 py-3 text-xs font-bold tracking-widest text-white">SETTINGS</button>
-        </div>
-      </div>
-      <div class="mt-6 border-t border-white/10 pt-4 text-[10px] tracking-widest text-slate-400">WASD MOVE · SHIFT SPRINT · SPACE JUMP</div>
-    </section>
-  </main>
-  <section id="hud" class="fixed inset-0 z-10 pointer-events-none hidden-ui">
-    <div id="hudTop" class="absolute left-0 right-0 top-0 flex items-start justify-between p-5">
-      <div id="hudStats" class="glass w-56 rounded-xl p-4">
-        <div class="mb-1 flex items-center justify-between"><span class="hud-label">Health</span><span id="healthText" class="text-xs font-bold text-white">100 / 100</span></div>
-        <div class="bar-track mb-3 h-2 overflow-hidden rounded-full"><div id="healthBar" class="h-full rounded-full bg-lime-400" style="width:100%"></div></div>
-        <div class="mb-1 flex items-center justify-between"><span class="hud-label">Stamina</span><span id="staminaText" class="text-xs font-bold text-white">100%</span></div>
-        <div class="bar-track h-1.5 overflow-hidden rounded-full"><div id="staminaBar" class="h-full rounded-full bg-sky-300" style="width:100%"></div></div>
-        <div class="mt-3 flex justify-between text-xs text-slate-300"><span>MEDKITS <b id="medkitCount" class="text-white">1</b></span><span>COINS <b id="coinCountHud" class="text-lime-300">0</b></span></div>
-      </div>
-      <div class="glass rounded-xl px-5 py-3 text-center"><div class="hud-label">Sector status</div><div id="waveText" class="mt-1 text-xl font-black text-white">WAVE 1</div><div id="timerText" class="mt-1 text-xs tracking-wider text-slate-300">00:00</div></div>
-      <div class="glass rounded-xl p-2"><canvas id="minimap" width="180" height="180"></canvas></div>
-    </div>
-    <div class="absolute bottom-5 left-5"><div class="glass rounded-xl px-4 py-3"><div class="hud-label">Current weapon</div>
-      <div class="mt-1 flex items-end gap-3"><span id="weaponName" class="text-lg font-black text-white">PISTOL</span><span id="ammoText" class="text-sm font-bold text-lime-300">12 / 48</span></div>
-      <div id="reloadText" class="hidden-ui mt-1 text-[10px] font-bold tracking-widest text-amber-300">RELOADING...</div>
-    </div></div>
-    <div class="absolute bottom-5 right-5 text-right"><div class="glass rounded-xl px-4 py-3"><div class="hud-label">Eliminations</div><div id="killText" class="mt-1 text-2xl font-black text-white">0</div><div class="text-[10px] tracking-wider text-slate-400">XP <span id="xpText" class="text-lime-300">0</span></div></div></div>
-    <div id="crosshair"></div>
-    <div id="controlsHint" class="absolute bottom-[92px] left-1/2 -translate-x-1/2 rounded-full bg-black/45 px-4 py-2 text-[10px] tracking-wider text-slate-300">CLICK FIRE · RIGHT-DRAG AIM · R RELOAD · E LOOT · Q MEDKIT · 1 / 2 / 3 WEAPONS · ESC PAUSE</div>
-    <div id="interactionHint" class="hidden-ui absolute left-1/2 top-[62%] -translate-x-1/2 rounded-full border border-lime-300/30 bg-black/70 px-4 py-2 text-xs font-bold tracking-widest text-lime-200">[ E ] OPEN SUPPLY CRATE</div>
-    <div id="mobileControls" class="pointer-events-auto absolute inset-0">
-      <div id="joystick" class="touch-button absolute bottom-8 left-6 h-28 w-28 rounded-full border border-white/25 bg-white/10"><div id="stick" class="absolute left-1/2 top-1/2 h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/30 bg-white/30"></div></div>
-      <button id="fireTouch" class="touch-button absolute bottom-10 right-6 h-20 w-20 rounded-full border border-lime-200/50 bg-lime-300/25 text-xs font-black tracking-widest text-lime-100">FIRE</button>
-      <button id="jumpTouch" class="touch-button absolute bottom-36 right-8 h-12 w-12 rounded-full bg-white/15 text-[10px] font-bold text-white">JUMP</button>
-      <button id="reloadTouch" class="touch-button absolute bottom-52 right-8 h-12 w-12 rounded-full bg-white/15 text-[10px] font-bold text-white">RELOAD</button>
-      <button id="interactTouch" class="touch-button absolute bottom-36 right-24 h-12 w-12 rounded-full bg-white/15 text-[9px] font-bold text-white">LOOT</button>
-    </div>
-  </section>
-  <div id="pause" class="fixed inset-0 z-30 hidden items-center justify-center bg-black/65 p-4"><div class="glass w-full max-w-sm rounded-2xl p-8 text-center">
-    <div class="text-xs tracking-[.3em] text-lime-300">FIELD PAUSED</div><h2 class="mt-2 text-3xl font-black text-white">TAKE A BREATH</h2>
-    <button id="resumeGame" class="btn-primary mt-7 w-full rounded-lg px-5 py-3 text-sm font-extrabold tracking-widest">RESUME</button>
-    <button id="quitGame" class="btn-secondary mt-3 w-full rounded-lg px-5 py-3 text-sm font-bold tracking-widest text-white">RETURN TO MENU</button>
-  </div></div>
-  <div id="gameOver" class="fixed inset-0 z-30 hidden items-center justify-center bg-black/75 p-4"><div class="glass w-full max-w-sm rounded-2xl p-8 text-center">
-    <div class="text-xs tracking-[.3em] text-rose-300">SIGNAL LOST</div><h2 class="mt-2 text-4xl font-black text-white">YOU FELL</h2>
-    <div class="mt-5 grid grid-cols-2 gap-3 text-left text-xs text-slate-300"><div class="rounded-lg bg-white/5 p-3">ELIMINATIONS <b id="finalKills" class="float-right text-white">0</b></div><div class="rounded-lg bg-white/5 p-3">REACHED <b id="finalWave" class="float-right text-white">1</b></div></div>
-    <button id="restartGame" class="btn-primary mt-6 w-full rounded-lg px-5 py-3 text-sm font-extrabold tracking-widest">TRY AGAIN</button>
-    <button id="gameOverMenu" class="btn-secondary mt-3 w-full rounded-lg px-5 py-3 text-sm font-bold tracking-widest text-white">RETURN TO MENU</button>
-  </div></div>
-  <div id="settingsModal" class="fixed inset-0 z-30 hidden items-center justify-center bg-black/70 p-4"><div class="glass w-full max-w-md rounded-2xl p-7">
-    <div class="mb-5 flex items-center justify-between"><h2 class="text-xl font-black tracking-widest text-white">SETTINGS</h2><button data-close="settingsModal" class="text-slate-400">✕</button></div>
-    <label class="mb-4 block text-xs font-bold tracking-widest text-slate-300">GRAPHICS QUALITY<select id="qualitySelect" class="mt-2 w-full rounded-lg border border-white/10 bg-[#11191b] px-3 py-3 text-sm text-white"><option value="low">Low — performance</option><option value="medium">Medium</option><option value="high">High — sharper</option></select></label>
-    <label class="mb-5 block text-xs font-bold tracking-widest text-slate-300">ATMOSPHERE<select id="atmosphereSelect" class="mt-2 w-full rounded-lg border border-white/10 bg-[#11191b] px-3 py-3 text-sm text-white"><option value="night">Foggy night</option><option value="day">Overcast day</option></select></label>
-    <button id="saveSettings" class="btn-primary w-full rounded-lg px-4 py-3 text-xs font-extrabold tracking-widest">APPLY SETTINGS</button>
-  </div></div>
-  <div id="shopModal" class="fixed inset-0 z-30 hidden items-center justify-center bg-black/70 p-4"><div class="glass w-full max-w-lg rounded-2xl p-7">
-    <div class="mb-2 flex items-center justify-between"><h2 class="text-xl font-black tracking-widest text-white">FIELD SUPPLIES</h2><button data-close="shopModal" class="text-slate-400">✕</button></div>
-    <div class="mb-5 text-xs text-slate-400">DEMO COINS <b id="shopCoins" class="text-lime-300">0</b> · Purchases are saved on this device.</div>
-    <div class="grid gap-3">
-      <button data-buy="damage" class="btn-secondary flex items-center justify-between rounded-lg p-4 text-left"><span><b class="block text-sm text-white">Weapon damage</b><small class="text-slate-400">Permanent +15% damage</small></span><b class="text-lime-300">80 ◈</b></button>
-      <button data-buy="health" class="btn-secondary flex items-center justify-between rounded-lg p-4 text-left"><span><b class="block text-sm text-white">Reinforced vest</b><small class="text-slate-400">Permanent +20 max health</small></span><b class="text-lime-300">100 ◈</b></button>
-      <button data-buy="medkit" class="btn-secondary flex items-center justify-between rounded-lg p-4 text-left"><span><b class="block text-sm text-white">Medkit</b><small class="text-slate-400">Restore 45 health in the field</small></span><b class="text-lime-300">35 ◈</b></button>
-      <button data-buy="ammo" class="btn-secondary flex items-center justify-between rounded-lg p-4 text-left"><span><b class="block text-sm text-white">Ammo bundle</b><small class="text-slate-400">Refill all weapons</small></span><b class="text-lime-300">25 ◈</b></button>
-    </div><div id="shopMessage" class="mt-4 min-h-5 text-center text-xs text-lime-200"></div>
-  </div></div>
-
-  <script type="module">
-    (async()=>{
-      const fail=()=>{const e=document.getElementById('webglError');e.classList.remove('hidden');e.classList.add('flex')};
-      try{
-        if(!window.WebGLRenderingContext)throw new Error('WebGL not supported');
-        const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js');
-        boot(THREE);
-      }catch(e){console.error('Unable to initialize game:',e);fail()}
-
-      function boot(T){
-        const canvas=document.getElementById('gameCanvas'),$=id=>document.getElementById(id);
-        let renderer;
-        try{
-          const probe=document.createElement('canvas');
-          if(!(probe.getContext('webgl')||probe.getContext('experimental-webgl')))throw new Error('WebGL context unavailable');
-          renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false});
-        }catch(e){console.error('WebGL renderer creation failed:',e);fail();return}
-
-        const scene=new T.Scene(),camera=new T.PerspectiveCamera(62,innerWidth/innerHeight,.1,260),clock=new T.Clock();
-        const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),rand=(a,b)=>a+Math.random()*(b-a);
-        const saved=(()=>{try{return JSON.parse(localStorage.getItem('deadSectorSave')||'{}')}catch{return {}}})();
-        const settings={quality:saved.quality||'medium',atmosphere:saved.atmosphere||'night'};
-        const upgrades={damage:saved.damage||0,health:saved.health||0,coins:saved.coins??80};
-        const S={phase:'menu',mode:'survival',time:0,kills:0,xp:0,wave:1,health:100+upgrades.health*20,maxHealth:100+upgrades.health*20,stamina:100,medkits:1,coins:upgrades.coins,yaw:0,pitch:.15,jump:0,onGround:true,fire:0,spawn:0,spawned:0,goal:5,break:0,reload:0,reloadDuration:0,seconds:0,target:null};
-        const weapons=[
-          {name:'PISTOL',mag:12,ammo:12,reserve:48,damage:25,rate:.28,reload:1.1,spread:.06,pellets:1,range:48},
-          {name:'RIFLE',mag:30,ammo:30,reserve:120,damage:18,rate:.105,reload:1.45,spread:.045,pellets:1,range:62},
-          {name:'SHOTGUN',mag:6,ammo:6,reserve:30,damage:13,rate:.72,reload:1.55,spread:.22,pellets:7,range:26}
-        ];
-        let wi=0,audio=null,jumpQueued=false,stickId=null,stickVec={x:0,y:0},pointer=null;
-        const keys={},zombies=[],crates=[],sparks=[],tracers=[],obstacles=[];
-        const sceneFog=new T.FogExp2(0x101a1c,.012);scene.fog=sceneFog;scene.background=new T.Color(0x101a1c);
-        const ambient=new T.AmbientLight(0xb0c4ba,.68);scene.add(ambient);
-        const sun=new T.DirectionalLight(0xd6e8c8,1.25);sun.position.set(-25,45,30);scene.add(sun);
-        const material=(color,emissive=0)=>new T.MeshStandardMaterial({color,roughness:.9,emissive,emissiveIntensity:.5});
-        const M={ground:material(0x303a37),road:material(0x202829),line:material(0x879080),
-          buildings:[material(0x394442),material(0x414946),material(0x353d3c),material(0x4b514a)],
-          trunk:material(0x493d2e),leaves:material(0x455b43),crate:material(0x5e6846),
-          player:material(0x728b6a),jacket:material(0x34443c),skin:material(0xa98568),weapon:material(0x202629),
-          zombie:material(0x6c8574),runner:material(0x9a7659),tank:material(0x72746c),
-          eye:new T.MeshStandardMaterial({color:0xb9ff6a,emissive:0x92ff38,emissiveIntensity:1.3}),
-          barBack:new T.MeshBasicMaterial({color:0x171b18,side:T.DoubleSide}),bar:new T.MeshBasicMaterial({color:0xb8ee62,side:T.DoubleSide})};
-        const boxGeo=new T.BoxGeometry(1,1,1),headGeo=new T.SphereGeometry(.22,8,6),limbGeo=new T.CylinderGeometry(.12,.16,.62,6),torsoGeo=new T.CylinderGeometry(.18,.22,.72,7);
-        const ground=new T.Mesh(new T.PlaneGeometry(240,240),M.ground);ground.rotation.x=-Math.PI/2;ground.position.y=-.05;scene.add(ground);
-        const grid=new T.GridHelper(200,80,0x748176,0x46514d);grid.position.y=-.035;grid.material.transparent=true;grid.material.opacity=.24;scene.add(grid);
-
-        function building(x,z,w,d,h){const b=new T.Mesh(boxGeo,M.buildings[Math.random()*M.buildings.length|0]);b.position.set(x,h/2,z);b.scale.set(w,h,d);scene.add(b);obstacles.push({x,z,hw:w/2,hd:d/2});
-          const windows=new T.Mesh(boxGeo,new T.MeshBasicMaterial({color:0x83928a,transparent:true,opacity:.14}));windows.position.set(x,h*.55,z-d*.501);windows.scale.set(w*.72,h*.55,.025);scene.add(windows)}
-        for(let i=-3;i<=3;i++){const n=i*25;if(Math.abs(n)>12){building(n,-25,rand(10,16),rand(10,14),rand(8,22));building(n,25,rand(10,16),rand(10,14),rand(9,25));building(-25,n,rand(10,15),rand(10,15),rand(8,20));building(25,n,rand(10,15),rand(10,15),rand(8,24))}}
-        for(let n=-2;n<=2;n++){let a=new T.Mesh(new T.PlaneGeometry(7,200),M.road),b=new T.Mesh(new T.PlaneGeometry(200,7),M.road);a.rotation.x=b.rotation.x=-Math.PI/2;a.position.set(n*25,.005,0);b.position.set(0,.006,n*25);scene.add(a,b)}
-        for(let i=-90;i<=90;i+=12){const a=new T.Mesh(new T.PlaneGeometry(.16,4),M.line),b=new T.Mesh(new T.PlaneGeometry(4,.16),M.line);a.rotation.x=b.rotation.x=-Math.PI/2;a.position.set(.1,.012,i);b.position.set(i,.012,.1);scene.add(a,b)}
-        const trees=[];for(let i=0;i<130;i++){const x=rand(-94,94),z=rand(-94,94);if(Math.abs(x%25)<7||Math.abs(z%25)<7||Math.hypot(x,z)<14)continue;trees.push({x,z,h:rand(2.7,4.6),s:rand(.8,1.4)})}
-        if(trees.length){const trunks=new T.InstancedMesh(new T.CylinderGeometry(.18,.28,1,5),M.trunk,trees.length),crowns=new T.InstancedMesh(new T.ConeGeometry(.95,1.9,6),M.leaves,trees.length),o=new T.Object3D();trees.forEach((t,i)=>{o.position.set(t.x,t.h*.34,t.z);o.scale.set(t.s,t.h*.68,t.s);o.updateMatrix();trunks.setMatrixAt(i,o.matrix);o.position.set(t.x,t.h*.78,t.z);o.scale.set(t.s,t.s,t.s);o.updateMatrix();crowns.setMatrixAt(i,o.matrix)});scene.add(trunks,crowns)}
-
-        function makeCharacter(mat,type='player'){
-          const root=new T.Group(),body=new T.Group();root.add(body);
-          const torso=new T.Mesh(torsoGeo,mat);torso.position.y=.98;body.add(torso);
-          const head=new T.Mesh(headGeo,type==='player'?M.skin:mat);head.position.y=1.52;body.add(head);
-          const la=new T.Mesh(limbGeo,mat),ra=new T.Mesh(limbGeo,mat);la.position.set(-.34,1.02,0);ra.position.set(.34,1.02,0);body.add(la,ra);
-          const ll=new T.Mesh(limbGeo,M.jacket),rl=new T.Mesh(limbGeo,M.jacket);ll.position.set(-.16,.4,0);rl.position.set(.16,.4,0);body.add(ll,rl);
-          let gun=null;if(type==='player'){gun=new T.Mesh(new T.BoxGeometry(.12,.12,.65),M.weapon);gun.position.set(.33,1.06,-.4);body.add(gun)}
-          return{root,body,head,la,ra,ll,rl,gun,walk:0}
-        }
-        const pm=makeCharacter(M.player);scene.add(pm.root);pm.root.position.set(0,0,0);const player=pm.root;
-        function makeCrate(x,z){const root=new T.Group(),base=new T.Mesh(boxGeo,M.crate),stripe=new T.Mesh(boxGeo,M.line);base.scale.set(.9,.7,.8);base.position.y=.38;stripe.scale.set(.94,.08,.12);stripe.position.y=.4;root.add(base,stripe);const glow=new T.PointLight(0xc7f36b,.65,5);glow.position.y=1.25;root.add(glow);root.position.set(x,0,z);scene.add(root);crates.push({root,used:false})}
-        [[9,8],[-12,7],[11,-15],[-9,-17],[32,8],[-34,-12]].forEach(p=>makeCrate(...p));
-
-        function applyAtmosphere(){const night=settings.atmosphere==='night',c=night?0x101a1c:0x9aa7a0;scene.background.setHex(c);sceneFog.color.setHex(c);sceneFog.density=night?.012:.006;ambient.intensity=night?.68:1.05;sun.intensity=night?1.25:1.8;sun.color.setHex(night?0xd6e8c8:0xffe7c1)}
-        function resize(){renderer.setPixelRatio(settings.quality==='low'?1:settings.quality==='medium'?Math.min(devicePixelRatio,1.5):Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
-        addEventListener('resize',resize);resize();
-        function persist(){try{localStorage.setItem('deadSectorSave',JSON.stringify({...upgrades,coins:S.coins,...settings}))}catch(e){console.warn('Save data could not be stored:',e)}}
-        function audioStart(){if(!audio){try{audio=new(window.AudioContext||window.webkitAudioContext)()}catch(e){console.warn('Web Audio unavailable:',e)}}if(audio?.state==='suspended')audio.resume().catch(()=>{})}
-        function tone(f,d,type='square',vol=.035){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}
-        function show(id){$(id).classList.remove('hidden');$(id).classList.add('flex')}
-        function hide(id){$(id).classList.add('hidden');$(id).classList.remove('flex')}
-        function start(mode){audioStart();S.phase='playing';S.mode=mode;S.time=0;S.seconds=0;S.kills=0;S.xp=0;S.wave=1;S.spawned=0;S.goal=mode==='survival'?5:Infinity;S.spawn=1.5;S.break=0;S.health=S.maxHealth;S.stamina=100;S.yaw=0;S.pitch=.15;S.jump=0;S.onGround=true;S.reload=0;S.fire=0;weapons.forEach(w=>{w.ammo=w.mag;w.reserve=Math.max(w.reserve,w.mag*3)});wi=0;player.position.set(0,0,0);zombies.splice(0).forEach(z=>scene.remove(z.root));$('menu').classList.add('hidden-ui');$('hud').classList.remove('hidden-ui');hide('pause');hide('gameOver');hud()}
-        function menu(){S.phase='menu';$('menu').classList.remove('hidden-ui');$('hud').classList.add('hidden-ui');hide('pause');hide('gameOver')}
-        function pause(){if(S.phase==='playing'){S.phase='paused';show('pause')}}
-        function resume(){if(S.phase==='paused'){S.phase='playing';hide('pause');audioStart()}}
-
-        function spawnZombie(){if(zombies.length>=22)return;const a=rand(0,Math.PI*2),d=rand(20,34),x=clamp(player.position.x+Math.cos(a)*d,-96,96),zpos=clamp(player.position.z+Math.sin(a)*d,-96,96),r=Math.random(),type=S.wave>=4&&r<.12?'tank':r<.32?'runner':'normal',m=type==='tank'?M.tank:type==='runner'?M.runner:M.zombie,model=makeCharacter(m,'zombie'),scale=type==='tank'?1.55:type==='runner'?.88:1;model.root.scale.setScalar(scale);model.root.position.set(x,0,zpos);model.head.material=m;for(const sx of [-.09,.09]){const eye=new T.Mesh(new T.SphereGeometry(.035,5,4),M.eye);eye.position.set(sx,1.55,-.19);model.body.add(eye)}const back=new T.Mesh(new T.PlaneGeometry(.9,.1),M.barBack),front=new T.Mesh(new T.PlaneGeometry(.86,.065),M.bar),bar=new T.Group();bar.add(back,front);back.position.z=-.01;front.position.z=.005;bar.position.y=2.15*scale;model.root.add(bar);scene.add(model.root);const hp=type==='tank'?220:type==='runner'?55:85;zombies.push({root:model.root,model,type,hp,maxHp:hp,speed:type==='tank'?1.65:type==='runner'?4.1:2.25,damage:type==='tank'?20:type==='runner'?9:12,attack:0,bar,front,flash:0})}
-        function spark(pos,color=0xcaff72){const mesh=new T.Mesh(new T.SphereGeometry(.07,5,4),new T.MeshBasicMaterial({color}));mesh.position.copy(pos);scene.add(mesh);sparks.push({mesh,life:.25,max:.25,vel:vec(rand(-2,2),rand(.5,3),rand(-2,2))})}
-        function tracer(a,b){const geometry=new T.BufferGeometry().setFromPoints([a,b]),line=new T.Line(geometry,new T.LineBasicMaterial({color:0xcaff72,transparent:true,opacity:.9}));scene.add(line);tracers.push({line,life:.09})}
-        function killed(z){const i=zombies.indexOf(z);if(i<0)return;zombies.splice(i,1);scene.remove(z.root);for(let n=0;n<4;n++)spark(z.root.position.clone().add(vec(rand(-.5,.5),rand(.4,1.8),rand(-.5,.5))));S.kills++;S.xp+=z.type==='tank'?45:z.type==='runner'?18:12;S.coins+=z.type==='tank'?18:z.type==='runner'?8:5;upgrades.coins=S.coins;persist();tone(320,.1,'triangle',.04)}
-        function shoot(){if(S.phase!=='playing'||S.fire>0||S.reload>0)return;const w=weapons[wi];if(!w.ammo){tone(130,.07);if(w.reserve)reload();return}w.ammo--;S.fire=w.rate;audioStart();tone(wi===2?95:wi===1?155:210,.075,'sawtooth',.055);const dir=new T.Vector3();camera.getWorldDirection(dir);const origin=camera.position.clone();let any=false;for(let p=0;p<w.pellets;p++){const d=dir.clone().add(vec(rand(-w.spread,w.spread),rand(-w.spread,w.spread),rand(-w.spread,w.spread))).normalize();let best=null,bestD=Infinity;for(const z of zombies){const to=z.root.position.clone().add(vec(0,1,0)).sub(origin),along=to.dot(d);if(along<0||along>w.range)continue;const dist=to.sub(d.clone().multiplyScalar(along)).length();if(dist<(z.type==='tank'?1.15:.72)&&along<bestD){best=z;bestD=along}}const end=origin.clone().add(d.multiplyScalar(best?bestD:w.range));tracer(origin,end);if(best){best.hp-=w.damage*(1+upgrades.damage*.15)*(best.type==='tank'?.86:1);best.flash=.1;any=true;spark(end);if(best.hp<=0)killed(best)}}if(any)tone(540,.045,'triangle',.025);hud()}
-        function reload(){const w=weapons[wi];if(S.reload>0||w.ammo>=w.mag||w.reserve<=0)return;S.reload=w.reload;S.reloadDuration=w.reload;tone(260,.05,'triangle',.02)}
-        function finishReload(){const w=weapons[wi],n=Math.min(w.mag-w.ammo,w.reserve);w.ammo+=n;w.reserve-=n;S.reload=0;S.reloadDuration=0}
-        function medkit(){if(S.medkits&&S.health<S.maxHealth){S.medkits--;S.health=Math.min(S.maxHealth,S.health+45);tone(620,.16,'sine',.035)}}
-        function nearestCrate(){let result=null,distance=4;for(const c of crates){if(c.used)continue;const d=c.root.position.distanceTo(player.position);if(d<distance){distance=d;result=c}}return result}
-        function interact(){const c=S.target||nearestCrate();if(!c)return;c.used=true;c.root.visible=false;S.medkits++;S.coins+=15;upgrades.coins=S.coins;weapons.forEach(w=>w.reserve+=w.mag*2);persist();tone(720,.13,'sine',.04);hud()}
-        function updatePlayer(dt){const f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-stickVec.y,s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+stickVec.x,moving=f!==0||s!==0,sprint=(keys.ShiftLeft||keys.ShiftRight)&&S.stamina>0&&moving;S.stamina=clamp(S.stamina+(sprint?-30:19)*dt,0,100);const speed=sprint?8.2:4.5,forward=vec(Math.sin(S.yaw),0,-Math.cos(S.yaw)),right=vec(Math.cos(S.yaw),0,Math.sin(S.yaw)),move=forward.multiplyScalar(f).add(right.multiplyScalar(s));if(move.lengthSq()>1)move.normalize();player.position.addScaledVector(move,speed*dt);player.position.x=clamp(player.position.x,-105,105);player.position.z=clamp(player.position.z,-105,105);
-          if(moving){pm.root.rotation.y=Math.atan2(move.x,move.z);pm.walk+=dt*(sprint?13:8);pm.ll.rotation.x=Math.sin(pm.walk)*.58;pm.rl.rotation.x=-Math.sin(pm.walk)*.58;pm.la.rotation.x=-Math.sin(pm.walk)*.3;pm.ra.rotation.x=Math.sin(pm.walk)*.3}else{pm.ll.rotation.x*=.85;pm.rl.rotation.x*=.85}
-          if((keys.Space||jumpQueued)&&S.onGround){S.jump=7.2;S.onGround=false}jumpQueued=false;if(!S.onGround){S.jump-=18*dt;player.position.y+=S.jump*dt;if(player.position.y<=0){player.position.y=0;S.jump=0;S.onGround=true}}
-          const distance=S.aim?4:6.5,target=player.position.clone().add(vec(0,1.2,0)),offset=vec(Math.sin(S.yaw)*distance,S.aim?2.2:3.25,Math.cos(S.yaw)*distance);camera.position.lerp(target.clone().add(offset),1-Math.exp(-8*dt));camera.lookAt(target.clone().add(vec(-Math.sin(S.yaw)*5,S.pitch*2,-Math.cos(S.yaw)*5)));pm.gun.scale.z=wi===2?1.35:wi===1?1.45:1}
-        function updateZombies(dt){for(const z of [...zombies]){const toward=player.position.clone().sub(z.root.position);toward.y=0;const distance=toward.length();if(distance>1.45){toward.normalize();const steer=toward.clone();for(const o of obstacles){const dx=z.root.position.x-o.x,dz=z.root.position.z-o.z;if(Math.abs(dx)<o.hw+1.2&&Math.abs(dz)<o.hd+1.2){const av=vec(Math.sign(dx||1)*(o.hw+1.4-Math.abs(dx)),0,Math.sign(dz||1)*(o.hd+1.4-Math.abs(dz)));if(av.length()<3.5)steer.add(av.normalize().multiplyScalar(1.6))}}steer.normalize();z.root.position.addScaledVector(steer,z.speed*dt);z.root.rotation.y=Math.atan2(steer.x,steer.z)+Math.PI;z.model.walk+=dt*(z.type==='runner'?11:6);z.model.ll.rotation.x=Math.sin(z.model.walk)*.65;z.model.rl.rotation.x=-Math.sin(z.model.walk)*.65;z.model.la.rotation.x=-Math.sin(z.model.walk)*.45;z.model.ra.rotation.x=Math.sin(z.model.walk)*.45}else{z.attack-=dt;if(z.attack<=0){S.health=Math.max(0,S.health-z.damage);z.attack=z.type==='tank'?1.45:1.05;tone(80,.11,'sawtooth',.045)}}z.bar.lookAt(camera.position);const ratio=clamp(z.hp/z.maxHp,0,1);z.front.scale.x=ratio;z.front.position.x=-(1-ratio)*.43;if(z.flash>0)z.flash-=dt}}
-        function spawns(dt){if(S.mode==='free'){S.spawn-=dt;if(S.spawn<=0){spawnZombie();S.spawn=rand(2.6,5.2)}return}if(S.break>0){S.break-=dt;if(S.break<=0){S.wave++;S.spawned=0;S.goal=5+S.wave*2;S.spawn=1.2}return}S.spawn-=dt;if(S.spawned<S.goal&&S.spawn<=0){spawnZombie();S.spawned++;S.spawn=Math.max(.42,1.55-S.wave*.035)}if(S.spawned>=S.goal&&!zombies.length)S.break=3.5}
-        function effects(dt){for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.life-=dt;s.mesh.position.addScaledVector(s.vel,dt);s.vel.y-=5*dt;s.mesh.scale.setScalar(Math.max(.01,s.life/s.max));if(s.life<=0){scene.remove(s.mesh);sparks.splice(i,1)}}for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.life-=dt;t.line.material.opacity=Math.max(0,t.life/.09);if(t.life<=0){scene.remove(t.line);t.line.geometry.dispose();t.line.material.dispose();tracers.splice(i,1)}}}
-        function hud(){const pct=S.health/S.maxHealth*100;$('healthBar').style.width=pct+'%';$('healthBar').className='h-full rounded-full '+(pct<30?'bg-rose-400':pct<60?'bg-amber-300':'bg-lime-400');$('healthText').textContent=`${Math.ceil(S.health)} / ${S.maxHealth}`;$('staminaBar').style.width=S.stamina+'%';$('staminaText').textContent=Math.floor(S.stamina)+'%';$('medkitCount').textContent=S.medkits;$('coinCountHud').textContent=S.coins;$('weaponName').textContent=weapons[wi].name;$('ammoText').textContent=`${weapons[wi].ammo} / ${weapons[wi].reserve}`;$('reloadText').classList.toggle('hidden-ui',S.reload<=0);$('waveText').textContent=S.mode==='free'?'FREE ROAM':`WAVE ${S.wave}`;$('killText').textContent=S.kills;$('xpText').textContent=S.xp;const m=Math.floor(S.seconds/60),s=Math.floor(S.seconds%60);$('timerText').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;$('crosshair').classList.toggle('aiming',S.aim);S.target=nearestCrate();$('interactionHint').classList.toggle('hidden-ui',!S.target)}
-        function minimap(){const c=$('minimap'),ctx=c.getContext('2d');if(!ctx)return;const w=c.width,h=c.height,k=1.55;ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(w/2,h/2);ctx.fillStyle='rgba(10,16,17,.88)';ctx.beginPath();ctx.arc(0,0,w/2-2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(182,209,170,.2)';for(let i=-100;i<=100;i+=25){ctx.beginPath();ctx.moveTo(i*k,-120);ctx.lineTo(i*k,120);ctx.stroke();ctx.beginPath();ctx.moveTo(-120,i*k);ctx.lineTo(120,i*k);ctx.stroke()}for(const z of zombies){const x=(z.root.position.x-player.position.x)*k,y=(z.root.position.z-player.position.z)*k;ctx.fillStyle=z.type==='tank'?'#ff976a':'#ed6e63';ctx.beginPath();ctx.arc(x,y,z.type==='tank'?4:2.8,0,Math.PI*2);ctx.fill()}for(const c of crates)if(!c.used){ctx.fillStyle='#c7f36b';ctx.fillRect((c.root.position.x-player.position.x)*k-2,(c.root.position.z-player.position.z)*k-2,4,4)}ctx.rotate(-S.yaw);ctx.fillStyle='#e6ffb5';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore()}
-        function endGame(){S.phase='gameover';$('finalKills').textContent=S.kills;$('finalWave').textContent=S.wave;show('gameOver');persist()}
-        let menuTime=0;
-        function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.05);if(S.phase==='playing'){S.time+=dt;S.seconds+=dt;S.fire=Math.max(0,S.fire-dt);if(S.reload>0){S.reload-=dt;if(S.reload<=0)finishReload()}updatePlayer(dt);spawns(dt);updateZombies(dt);effects(dt);if(S.health<=0)endGame();hud();minimap()}else if(S.phase==='menu'){menuTime+=dt;player.position.set(Math.sin(menuTime*.35)*5,0,Math.cos(menuTime*.35)*5);pm.root.rotation.y=menuTime*.35+Math.PI;pm.walk+=dt*4;pm.ll.rotation.x=Math.sin(pm.walk)*.35;pm.rl.rotation.x=-Math.sin(pm.walk)*.35;camera.position.lerp(vec(0,7,17),1-Math.exp(-2*dt));camera.lookAt(0,1,0);effects(dt)}else effects(dt);try{renderer.render(scene,camera)}catch(e){console.error('Rendering failed:',e);S.phase='error';fail()}}
-        tick();
-
-        function switchWeapon(n){if(n<0||n>=weapons.length)return;wi=n;S.reload=0;hud()}
-        addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Escape')S.phase==='playing'?pause():S.phase==='paused'?resume():null;if(S.phase==='playing'){if(e.code==='KeyR')reload();if(e.code==='KeyE')interact();if(e.code==='KeyQ')medkit();if(e.code==='Digit1')switchWeapon(0);if(e.code==='Digit2')switchWeapon(1);if(e.code==='Digit3')switchWeapon(2);if(e.code==='Space')jumpQueued=true}},{passive:false});
-        addEventListener('keyup',e=>keys[e.code]=false);
-        canvas.addEventListener('contextmenu',e=>e.preventDefault());
-        canvas.addEventListener('pointerdown',e=>{if(S.phase!=='playing')return;audioStart();if(e.button===2){S.aim=true;canvas.setPointerCapture(e.pointerId)}pointer={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,button:e.button};if(e.button===1)canvas.setPointerCapture(e.pointerId)});
-        canvas.addEventListener('pointermove',e=>{if(!pointer||pointer.id!==e.pointerId)return;const dx=e.clientX-pointer.lx,dy=e.clientY-pointer.ly;if(Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>4)pointer.moved=true;if(pointer.button===2||pointer.button===1||pointer.moved){S.yaw-=dx*.006;S.pitch=clamp(S.pitch-dy*.003,-.5,.65)}pointer.lx=e.clientX;pointer.ly=e.clientY});
-        canvas.addEventListener('pointerup',e=>{if(!pointer||pointer.id!==e.pointerId)return;if(pointer.button===0&&!pointer.moved)shoot();if(pointer.button===2)S.aim=false;pointer=null});
-        canvas.addEventListener('pointercancel',()=>{pointer=null;S.aim=false});
-        const joy=$('joystick'),stick=$('stick');
-        function moveStick(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=r.width*.34,ratio=Math.min(1,max/(len||1)),x=dx*ratio,y=dy*ratio;stickVec={x:x/max,y:y/max};stick.style.transform=`translate(calc(-50% + ${x}px),calc(-50% + ${y}px))`}
-        joy.addEventListener('pointerdown',e=>{stickId=e.pointerId;joy.setPointerCapture(e.pointerId);moveStick(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===stickId)moveStick(e)});const release=()=>{stickId=null;stickVec={x:0,y:0};stick.style.transform='translate(-50%,-50%)'};joy.addEventListener('pointerup',release);joy.addEventListener('pointercancel',release);
-        $('fireTouch').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});$('fireTouch').addEventListener('pointermove',e=>{if(e.buttons)shoot()});$('jumpTouch').addEventListener('pointerdown',e=>{e.preventDefault();jumpQueued=true});$('reloadTouch').addEventListener('pointerdown',e=>{e.preventDefault();reload()});$('interactTouch').addEventListener('pointerdown',e=>{e.preventDefault();interact()});
-        $('startSurvival').onclick=()=>start('survival');$('startFreeRoam').onclick=()=>start('free');$('resumeGame').onclick=resume;$('quitGame').onclick=menu;$('restartGame').onclick=()=>start(S.mode);$('gameOverMenu').onclick=menu;
-        $('openSettings').onclick=()=>{$('qualitySelect').value=settings.quality;$('atmosphereSelect').value=settings.atmosphere;show('settingsModal')};
-        $('saveSettings').onclick=()=>{settings.quality=$('qualitySelect').value;settings.atmosphere=$('atmosphereSelect').value;applyAtmosphere();resize();persist();hide('settingsModal')};
-        $('openShop').onclick=()=>{S.coins=upgrades.coins;$('shopCoins').textContent=S.coins;$('shopMessage').textContent='';show('shopModal')};
-        document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hide(b.dataset.close));
-        document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const type=b.dataset.buy,cost={damage:80,health:100,medkit:35,ammo:25}[type];if(S.coins<cost){$('shopMessage').textContent='Not enough coins. Clear a few more threats.';return}S.coins-=cost;if(type==='damage')upgrades.damage++;if(type==='health'){upgrades.health++;S.maxHealth+=20;S.health=Math.min(S.maxHealth,S.health+20)}if(type==='medkit')S.medkits++;if(type==='ammo')weapons.forEach(w=>w.reserve+=w.mag*3);upgrades.coins=S.coins;persist();$('shopCoins').textContent=S.coins;$('coinCountHud').textContent=S.coins;$('shopMessage').textContent=type==='damage'?'Weapon damage upgraded.':type==='health'?'Reinforced vest acquired.':type==='medkit'?'Medkit added to your pack.':'Ammo bundle added.';hud()});
-        $('qualitySelect').value=settings.quality;$('atmosphereSelect').value=settings.atmosphere;applyAtmosphere();
-      }
-    })();
-  </script>
+<canvas id="world" aria-label="Playable world"></canvas>
+<section id="menu" class="screen"><div class="card">
+<div class="eyebrow">AN ORIGINAL OPEN-WORLD ADVENTURE</div><h1 class="title">LAST HOPE:<br><span>THE LOST CITY</span></h1>
+<p class="intro">The evacuation ended in silence. Cross the wild borderlands, rebuild the signal network, and uncover what the city buried beneath its streets.</p>
+<div class="actions">
+<button id="newGame" class="btn primary">NEW GAME<span class="sub">BEGIN THE JOURNEY</span></button>
+<button id="continueGame" class="btn">CONTINUE<span class="sub">RESUME YOUR LAST SAVE</span></button>
+<button id="charOpen" class="btn">CHARACTER SELECT<span class="sub">5 SURVIVORS · 5 SKILLS</span></button>
+<button id="settingsOpen" class="btn">SETTINGS<span class="sub">QUALITY · WEATHER · AUDIO</span></button>
+<button id="missionsOpen" class="btn">CAMPAIGN<span class="sub">15 STORY MISSIONS</span></button>
+<button id="creditsOpen" class="btn">FIELD NOTES<span class="sub">CONTROLS · CREDITS</span></button>
+</div><div class="controls">WASD MOVE · SHIFT SPRINT · SPACE JUMP · E INTERACT / ENTER VEHICLE · C SWITCH SURVIVOR · I INVENTORY · M MAP · ESC MENU</div>
+</div></section>
+<section id="hud" class="hud hidden">
+<div class="topbar"><div class="panel stats">
+<div class="label" id="charName">ADAM · LEADER</div><div style="display:flex;justify-content:space-between;margin-top:6px"><span class="label">Vitality</span><b id="healthText" class="value">100</b></div><div class="bar"><i id="healthBar"></i></div>
+<div style="display:flex;justify-content:space-between"><span class="label">Stamina</span><b id="staminaText" class="value">100%</b></div><div class="bar blue"><i id="staminaBar"></i></div><div class="label"><span id="scrapCount">SCRAP 0</span> · <span id="foodCount">RATIONS 0</span></div></div>
+<div class="panel missionbox"><div class="label" id="chapter">CAMPAIGN · CHAPTER 01</div><div class="value" id="missionName" style="margin-top:4px">The Lost Signal</div><div id="missionObjective" style="font-size:11px;color:#b4c0b3;margin-top:3px">Find the emergency relay</div></div>
+<div class="panel mapbox"><canvas id="map" width="160" height="160"></canvas></div></div>
+<div id="bottomLeft" class="panel"><div class="label">CURRENT SURVIVOR</div><div class="value" id="ability">Balanced · Field leader</div><div style="font-size:10px;color:#aab7aa;margin-top:3px"><span id="vehicleName">ON FOOT</span> · <span id="weatherLabel">CLEAR</span></div></div>
+<div class="panel bottomRight"><div class="label" id="clockLabel">08:20 · MORNING</div><div class="value" id="zoneLabel">OUTER DISTRICT</div></div>
+<div id="hint" class="hint">WASD MOVE · E INTERACT · C SWITCH CHARACTER · I INVENTORY · ESC MENU</div><div id="toast" class="centerToast hidden"></div>
+</section>
+<div id="modal" class="modal hidden"><div class="modalbox"><div class="modalhead"><h2 id="modalTitle">FIELD MENU</h2><button id="modalClose" class="close" aria-label="Close">×</button></div><div id="modalBody"></div></div></div>
+<div id="compat" class="compat hidden"><div class="compatBox"><div class="eyebrow">LAST HOPE · COMPATIBILITY MODE</div><h2>3D graphics are unavailable</h2><p id="compatMessage">Your browser could not start WebGL. A lightweight map-based version is ready instead: movement, exploration, missions, character switching and vehicles still work.</p><button id="compatContinue" class="btn primary">PLAY LIGHTWEIGHT MODE</button></div></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),canvas=$('world');let ctx=null;
+const people=[
+ {id:'adam',name:'ADAM',role:'THE LEADER',skill:'Balanced · Field leader',color:0x9cae79,cloth:'#81926a',speed:5.8,stamina:1,ability:'Field sense'},
+ {id:'leo',name:'LEO',role:'THE DRIVER',skill:'Vehicle handling specialist',color:0xc4784e,cloth:'#b36645',speed:5.6,stamina:1.08,ability:'Quick shift'},
+ {id:'maya',name:'MAYA',role:'THE ENGINEER',skill:'Repairs · Technical devices',color:0x568b91,cloth:'#477d82',speed:5.4,stamina:1,ability:'Repair kit'},
+ {id:'ryan',name:'RYAN',role:'THE EXPLORER',skill:'Hidden-object navigation',color:0x7187a0,cloth:'#61768d',speed:6.25,stamina:1.18,ability:'Trail sense'},
+ {id:'sophia',name:'SOPHIA',role:'THE STRATEGIST',skill:'Tactical routes · Alternatives',color:0x9a758f,cloth:'#896780',speed:5.65,stamina:1,ability:'Tactical insight'}
+];
+const missionData=[
+['The Lost Signal','Find the emergency relay','Signal Hill',-30,-35],
+['Ashes at Dawn','Reach the old transit station','Old Station',18,-48],
+['A Voice Below','Speak with the stranded radio operator','Flooded Underpass',65,-8],
+['The Missing Scientist','Search the deserted clinic','North Clinic',-75,10],
+['The Secret Laboratory','Locate the sealed research wing','Research Annex',-105,78],
+['Shelter in the Pines','Check on the forest survivors','Pine Camp',-25,105],
+['Desert Crossing','Reach the water tower beyond the flats','Dry Basin',95,100],
+['The Hidden Base','Find the entrance under the quarry','Quarry Gate',135,25],
+['Broken Frequencies','Restore the mountain repeater','Repeater Ridge',40,-135],
+['The Forgotten Village','Search the village archive','Hollow Village',-150,-40],
+['A Better Battery','Recover a power cell from the depot','Depot Yard',-18,24],
+['The Long Road Home','Bring supplies to the safehouse','East Safehouse',150,-95],
+['Beneath the City','Open the maintenance tunnel','Metro Access',15,82],
+['The Last Broadcast','Activate the city rooftop antenna','Civic Tower',-5,-155],
+['Last Hope','Make the final discovery','Lost City Core',0,0]
+].map((m,i)=>({name:m[0],objective:m[1],place:m[2],x:m[3],z:m[4],done:false,reward:25+i*5}));
+const vehicles=[
+ {name:'RALLY COUPE',type:'sports car',color:0xb8593d,speed:19,turn:2.6,x:14,z:7},
+ {name:'FIELD SUV',type:'SUV',color:0x78836a,speed:15,turn:2.1,x:-15,z:12},
+ {name:'WORK PICKUP',type:'pickup truck',color:0xa78854,speed:14,turn:2.0,x:24,z:-15},
+ {name:'TRAIL BIKE',type:'motorcycle',color:0x557c70,speed:22,turn:3.1,x:-24,z:-14},
+ {name:'DUNE RUNNER',type:'off-road vehicle',color:0x697f8a,speed:18,turn:2.3,x:7,z:24}
+];
+const world={x:0,z:0,y:0,yaw:0,camYaw:0,health:100,stamina:100,active:0,mission:0,scrap:0,rations:0,time:8.33,weather:'CLEAR',running:false,driving:false,vehicle:-1,coins:0,collectibles:[],low:false,quality:'medium',paused:false};
+const saveKey='lastHopeLostCity_v1';
+try{world.quality=localStorage.getItem('lhQuality')||'medium'}catch(e){world.quality='medium'}
+function load(){try{const d=JSON.parse(localStorage.getItem(saveKey)||'{}');if(d&&typeof d==='object'){world.x=Number(d.x)||0;world.z=Number(d.z)||0;world.health=Math.max(1,Math.min(100,Number(d.health)||100));world.stamina=100;world.active=Math.max(0,Math.min(4,Number(d.active)||0));world.mission=Math.max(0,Math.min(15,Number(d.mission)||0));world.scrap=Number(d.scrap)||0;world.rations=Number(d.rations)||0;world.coins=Number(d.coins)||0;world.time=Number(d.time)||8.33;missionData.forEach((m,i)=>m.done=i<world.mission);return true}}catch(e){console.warn('Save could not be loaded',e)}return false}
+function save(){try{localStorage.setItem(saveKey,JSON.stringify({x:world.x,z:world.z,health:world.health,active:world.active,mission:world.mission,scrap:world.scrap,rations:world.rations,coins:world.coins,time:world.time}));hasSave=true;$('continueGame').disabled=false}catch(e){toast('SAVE UNAVAILABLE ON THIS DEVICE')}}
+let hasSave=load(),THREE=null,renderer=null,scene=null,camera=null,player3=null,terrain=null,worldObjects=[],vehicleObjects=[],marker3=null,clock3=null,using3d=false,sunLight=null,hemiLight=null;
+const keys={},points=[],npcs=[],trees=[],blocks=[];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(x,z,a,b)=>Math.hypot(x-a,z-b),rand=(a,b)=>a+Math.random()*(b-a);
+function toast(text){$('toast').textContent=text;$('toast').classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.add('hidden'),2400)}
+function resize(){const d=Math.min(devicePixelRatio||1,world.quality==='low'?.8:world.quality==='high'?1.4:1.05);canvas.width=Math.floor(innerWidth*d);canvas.height=Math.floor(innerHeight*d);canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';if(ctx)ctx.setTransform(d,0,0,d,0,0);if(renderer&&camera){renderer.setSize(innerWidth,innerHeight,false);renderer.setPixelRatio(d);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}}
+function mkMap(){for(let i=0;i<80;i++){let x=rand(-210,210),z=rand(-210,210);if(Math.abs(x)<44&&Math.abs(z)<44)continue;let w=rand(7,18),h=rand(7,18),kind=Math.random()<.54?'block':'tree';blocks.push({x,z,w,h,kind,y:kind==='tree'?rand(4,9):rand(7,25),color:['#46514a','#60645a','#3e4a47','#777263'][i%4]})}
+ for(let i=0;i<5;i++)npcs.push({x:[-6,9,-12,16,0][i],z:[-10,-9,4,0,17][i],name:['NORA · MEDIC','ELI · RADIO TECH','JUNE · SCOUT','OMAR · MECHANIC','TESS · COURIER'][i],line:['The city went quiet just after the second transmission.','I marked the relay on your map. Keep to the ridge.','There are still people waiting in the pines.','Bring me a battery and I can get this truck moving.','A light blinked beneath the old civic tower.'][i]});
+ for(let i=0;i<34;i++){const x=rand(-190,190),z=rand(-190,190);if(Math.abs(x)<24&&Math.abs(z)<24)continue;points.push({x,z,got:false,type:i%3===0?'ration':'scrap'})}}
+mkMap();
+function init2d(){using3d=false;ctx=canvas.getContext('2d');resize();$('compat').classList.remove('hidden')}
+async function init3d(){try{
+ if(!window.WebGLRenderingContext||!document.createElement('canvas').getContext('webgl'))throw Error('WebGL 1 is not enabled in this browser.');
+ THREE=await import('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js');
+ renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power',alpha:false});renderer.outputEncoding=THREE.sRGBEncoding;renderer.setPixelRatio(Math.min(devicePixelRatio||1,world.quality==='low'?.8:world.quality==='high'?1.4:1.05));renderer.setSize(innerWidth,innerHeight,false);renderer.shadowMap.enabled=false;renderer.setClearColor(0x9aa9a1);
+ scene=new THREE.Scene();scene.fog=new THREE.Fog(0x9aa9a1,65,300);
+ camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,420);clock3=new THREE.Clock();
+ hemiLight=new THREE.HemisphereLight(0xd8e8d8,0x59604b,1.35);scene.add(hemiLight);
+ sunLight=new THREE.DirectionalLight(0xffe6bc,1.35);sunLight.position.set(-80,120,40);scene.add(sunLight);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(460,460,1,1),new THREE.MeshLambertMaterial({color:0x67745e}));ground.rotation.x=-Math.PI/2;ground.position.y=-.15;scene.add(ground);
+ makeRoads();makeEnvironment();player3=makePerson(people[world.active],true);scene.add(player3);vehicleObjects=vehicles.map(v=>makeVehicle(v));vehicleObjects.forEach(v=>scene.add(v.group));marker3=new THREE.Mesh(new THREE.OctahedronGeometry(1.25,0),new THREE.MeshBasicMaterial({color:0xd8f28b}));scene.add(marker3);
+ for(const p of points){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,0),new THREE.MeshLambertMaterial({color:p.type==='ration'?0xc98753:0xe1ce85}));m.position.set(p.x,.65,p.z);m.userData.point=p;scene.add(m);p.mesh=m}
+ for(const n of npcs){n.group=makePerson({cloth:'#bd9c69',color:0xd0ad72},false);n.group.position.set(n.x,0,n.z);scene.add(n.group)}
+ using3d=true;resize();return true
+ }catch(e){console.warn('3D renderer unavailable; using lightweight mode:',e);init2d();return false}}
+function mat(color){return new THREE.MeshLambertMaterial({color})}
+function box(parent,x,y,z,sx,sy,sz,color){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));o.position.set(x,y,z);parent.add(o);return o}
+function makePerson(p,isPlayer){const g=new THREE.Group(),cl=p.cloth||'#798b6c',skin=0xc89975,limbs=[];
+ const body= new THREE.Mesh(new THREE.CylinderGeometry(.42,.52,1.1,7),mat(cl));body.position.y=1.28;g.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.31,8,6),mat(skin));head.position.y=2.08;g.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.32,8,5),mat(p.color||0x40342c));hair.scale.set(1,.48,1);hair.position.set(0,2.25,0);g.add(hair);
+ for(const s of [-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.15,.17,.82,6),mat(0x353c39));leg.position.set(s*.2,.46,0);g.add(leg);const arm=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,.73,6),mat(cl));arm.position.set(s*.52,1.38,0);arm.rotation.z=s*.13;g.add(arm);limbs.push({leg,arm,s})}
+ if(isPlayer){const pack=new THREE.Mesh(new THREE.BoxGeometry(.48,.58,.23),mat(0x424a3c));pack.position.set(0,1.4,-.36);g.add(pack)}
+ g.userData.limbs=limbs;
+ return g}
+function makeVehicle(v){const group=new THREE.Group(),isBike=v.type==='motorcycle',col=v.color;
+ if(isBike){const body=box(group,0,.68,0,.48,.42,1.45,col);for(const z of [-.65,.68]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.17,10),mat(0x171b1b));w.rotation.z=Math.PI/2;w.position.set(0,.35,z);group.add(w)}box(group,0,1.05,-.05,.48,.52,.5,0x282e2c)}
+ else{box(group,0,.68,0,2.05,.65,3.8,col);box(group,0,1.28,-.15,1.8,.78,1.85,0x82948a);for(const x of [-.79,.79])for(const z of [-1.25,1.25]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.2,10),mat(0x171b1b));w.rotation.z=Math.PI/2;w.position.set(x,.4,z);group.add(w)}box(group,0,.53,1.92,1.45,.28,.18,0xbbb69d)}
+ group.position.set(v.x,0,v.z);group.rotation.y=rand(0,6.2);return{group,vehicle:v}}
+function makeRoads(){for(const [x,z,w,d] of [[0,0,9,460],[0,0,460,8],[110,-80,7,210],[-110,20,7,230],[45,100,180,6]]){const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(0x4c514b));r.rotation.x=-Math.PI/2;r.position.set(x,.01,z);scene.add(r);if(w> d){for(let ix=-200;ix<200;ix+=14)box(scene,x+ix,.03,z,w>10?.18:.12,.02,3.5,0x9d9a7a)}else{for(let iz=-210;iz<210;iz+=14)box(scene,x,.03,z+iz,.18,.02,3.5,0x9d9a7a)}}}
+function makeEnvironment(){for(const b of blocks){if(b.kind==='tree'){let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.42,b.y*.4,6),mat(0x554634));trunk.position.set(b.x,b.y*.2,b.z);scene.add(trunk);let crown=new THREE.Mesh(new THREE.ConeGeometry(b.y*.42,b.y*.7,7),mat(['#405741','#50664b','#61704d'][Math.floor(Math.random()*3)]));crown.position.set(b.x,b.y*.72,b.z);scene.add(crown);b.r=1.5}
+ else{const m=box(scene,b.x,b.y/2,b.z,b.w,b.y,b.h,b.color);b.r=Math.max(b.w,b.h)*.55;if(Math.random()<.3){box(scene,b.x,b.y+.4,b.z,b.w*.65,.8,b.h*.65,0x44483f)}}}
+ const landmarks=[[-30,-35,'SIGNAL HILL',0x6e8178],[-105,78,'RESEARCH ANNEX',0x8c8773],[-150,-40,'HOLLOW VILLAGE',0x817963],[0,0,'LOST CITY',0x777e79],[95,100,'DRY BASIN',0xb49a6c],[40,-135,'REPEATER RIDGE',0x778481],[135,25,'QUARRY',0x827d70]];
+ for(const [x,z,name,c] of landmarks){const h=name==='LOST CITY'?24:rand(8,17);const build=box(scene,x,h/2,z,12,h,12,c);build.userData.name=name;for(let yy=3;yy<h;yy+=3)for(let xx=-4;xx<=4;xx+=4){const win=box(scene,x+xx,yy,z+6.05,1.4,1.1,.08,0x313c38)}}
+}
+function updatePlayerModel(){if(!using3d||!player3)return;scene.remove(player3);player3=makePerson(people[world.active],true);scene.add(player3)}
+function worldPos(){return world.driving?vehicles[world.vehicle]:world}
+const km=()=>missionData[Math.min(world.mission,14)];
+function activeTarget(){if(world.mission>=15)return null;const m=km();return {x:m.x,z:m.z,label:m.place}}
+function nearThing(){let found=null,nearest=4.2;
+ if(world.driving){return {kind:'exit',label:'EXIT '+vehicles[world.vehicle].name,d:0}}
+ for(let i=0;i<vehicles.length;i++){let v=vehicles[i],d=dist(world.x,world.z,v.x,v.z);if(d<nearest){nearest=d;found={kind:'vehicle',index:i,label:'DRIVE '+v.name,d}}}
+ for(let n of npcs){let d=dist(world.x,world.z,n.x,n.z);if(d<nearest){nearest=d;found={kind:'npc',npc:n,label:'TALK TO '+n.name,d}}}
+ let tar=activeTarget(),td=tar?dist(world.x,world.z,tar.x,tar.z):Infinity;if(tar&&td<nearest){nearest=td;found={kind:'mission',label:'INVESTIGATE '+tar.label,d:td}}
+ for(let p of points)if(!p.got){let d=dist(world.x,world.z,p.x,p.z);if(d<nearest){nearest=d;found={kind:'pickup',point:p,label:'COLLECT '+p.type.toUpperCase(),d}}}
+ return found}
+function interact(){const a=nearThing();if(!a){toast('NOTHING IN REACH');return}
+ if(a.kind==='exit'){world.driving=false;vehicles[world.vehicle].x=world.x;vehicles[world.vehicle].z=world.z;world.vehicle=-1;toast('ON FOOT');save();return}
+ if(a.kind==='vehicle'){world.driving=true;world.vehicle=a.index;toast('ENTERED '+vehicles[a.index].name);save();return}
+ if(a.kind==='npc'){toast(a.npc.name+': “'+a.npc.line+'”');world.rations++;renderHud();save();return}
+ if(a.kind==='pickup'){a.point.got=true;if(a.point.type==='ration')world.rations++;else world.scrap++;if(using3d)a.point.mesh.visible=false;toast(a.point.type==='ration'?'RATION RECOVERED':'SALVAGED · +1 SCRAP');renderHud();save();return}
+ if(a.kind==='mission'){let m=km();if(world.mission===4&&world.scrap<1){toast('LAB DOOR NEEDS 1 SCRAP · SEARCH THE DISTRICT');return}
+ if(world.mission===10&&world.scrap<2){toast('BATTERY REQUIRES 2 SCRAP · SALVAGE NEARBY');return}
+ if(world.mission===14){m.done=true;world.mission=15;world.coins+=m.reward;toast('CAMPAIGN COMPLETE · THE SIGNAL LIVES');$('missionName').textContent='Campaign complete';$('missionObjective').textContent='You brought the lost city back to life.';save();openModal('MISSION COMPLETE','The last broadcast reaches every survivor still listening. The city is no longer lost.','<button class="btn primary" onclick="window.closeModal()">RETURN TO THE WORLD</button>');return}
+ m.done=true;world.mission++;world.coins+=m.reward;world.health=Math.min(100,world.health+12);renderHud();save();openModal('MISSION COMPLETE',`<p style="color:#d8f28b;letter-spacing:.13em;font-size:11px">FIELD REPORT · ${m.place.toUpperCase()}</p><h3 style="margin:5px 0">${m.name}</h3><p style="color:#b7c2b5">${m.objective}. Your team has a new lead and the route ahead is marked.</p><p style="color:#d8f28b">+${m.reward} SUPPLY CREDITS · +12 VITALITY</p><button class="btn primary wide" onclick="window.closeModal()">CONTINUE</button>`);return}
+}
+function useAbility(){const p=people[world.active];if(p.id==='maya'){if(world.driving){world.health=Math.min(100,world.health+22);toast('MAYA REPAIRED THE VEHICLE · +22 CONDITION')}else if(world.scrap>0){world.scrap--;world.health=Math.min(100,world.health+28);toast('FIELD REPAIR · +28 VITALITY')}else toast('MAYA NEEDS 1 SCRAP FOR A REPAIR')}
+ else if(p.id==='ryan'){let q=points.filter(p=>!p.got).sort((a,b)=>dist(world.x,world.z,a.x,a.z)-dist(world.x,world.z,b.x,b.z))[0];if(q){toast('TRAIL SENSE · NEAREST CACHE '+Math.round(dist(world.x,world.z,q.x,q.z))+'M AWAY');if(using3d)q.mesh.material.color.set(0xd8f28b)}}
+ else if(p.id==='leo'){world.stamina=Math.min(100,world.stamina+35);toast('LEO · QUICK SHIFT · STAMINA RESTORED')}
+ else if(p.id==='sophia'){toast('TACTICAL INSIGHT · '+km().place+' IS '+Math.round(dist(world.x,world.z,km().x,km().z))+'M FROM HERE')}
+ else{world.stamina=Math.min(100,world.stamina+28);toast('ADAM · FIELD SENSE · STAMINA RESTORED')}
+ renderHud()}
+function renderHud(){const p=people[world.active],m=world.mission<15?km():null;$('charName').textContent=p.name+' · '+p.role.replace('THE ','');$('ability').textContent=p.skill+' · [F] '+p.ability;$('healthText').textContent=Math.round(world.health);$('healthBar').style.width=world.health+'%';$('staminaText').textContent=Math.round(world.stamina)+'%';$('staminaBar').style.width=world.stamina+'%';$('scrapCount').textContent='SCRAP '+world.scrap;$('foodCount').textContent='RATIONS '+world.rations;$('vehicleName').textContent=world.driving?vehicles[world.vehicle].name:'ON FOOT';$('weatherLabel').textContent=world.weather;$('chapter').textContent='CAMPAIGN · CHAPTER '+String(Math.min(world.mission+1,15)).padStart(2,'0');$('missionName').textContent=m?m.name:'Campaign complete';$('missionObjective').textContent=m?m.objective+' · '+m.place:'The signal lives.'}
+function openModal(title,html){$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modal').classList.remove('hidden');world.paused=true}
+function closeModal(){ $('modal').classList.add('hidden');world.paused=false }
+window.closeModal=closeModal;
+function showCharacters(){let html='<div class="characterGrid">'+people.map((p,i)=>`<button class="charCard ${i===world.active?'selected':''}" data-char="${i}"><span class="portrait" style="background:${p.cloth}">${p.name[0]}</span><b>${p.name} · ${p.role.replace('THE ','')}</b><small>${p.skill}</small><div class="statline"><span>FIELD SKILL</span><span>${p.ability.toUpperCase()}</span></div></button>`).join('')+'</div><p style="color:#aeb9ad;font-size:11px;margin:14px 0 0">Choose a survivor; their field perk takes effect immediately. In-world, press C to cycle the team.</p>';$('modalTitle').textContent='CHOOSE YOUR SURVIVOR';$('modalBody').innerHTML=html;$('modal').classList.remove('hidden');world.paused=true;$('modalBody').querySelectorAll('[data-char]').forEach(b=>b.onclick=()=>{world.active=+b.dataset.char;updatePlayerModel();renderHud();save();closeModal()})}
+function missionsHtml(){return '<div class="missionList">'+missionData.map((m,i)=>`<div class="missionRow ${m.done?'done':''}"><span>${String(i+1).padStart(2,'0')} · ${m.name}</span><span>${m.done?'✓ COMPLETE':i===world.mission?'ACTIVE':'LOCKED'}</span></div>`).join('')+'</div>'}
+function showSettings(){openModal('SETTINGS',`<div class="settingRow"><span>Graphics quality</span><select id="quality"><option value="low">LOW · integrated graphics</option><option value="medium">MEDIUM</option><option value="high">HIGH</option></select></div><div class="settingRow"><span>Weather</span><select id="weather"><option>CLEAR</option><option>FOG</option><option>RAIN</option><option>STORM</option></select></div><div class="settingRow"><span>Audio</span><button class="btn" id="audioToggle">${audioOn?'SOUND ON':'SOUND OFF'}</button></div><button class="btn primary wide" id="applySettings" style="margin-top:18px">APPLY</button>`);$('quality').value=world.quality;$('weather').value=world.weather;$('audioToggle').onclick=()=>{audioOn=!audioOn;$('audioToggle').textContent=audioOn?'SOUND ON':'SOUND OFF';if(audioOn)tone(500,.08)};$('applySettings').onclick=()=>{world.quality=$('quality').value;world.low=world.quality==='low';try{localStorage.setItem('lhQuality',world.quality)}catch(e){toast('SETTINGS COULD NOT BE SAVED')}world.weather=$('weather').value;if(using3d){scene.fog.density=world.weather==='FOG'?.018:.003}renderHud();resize();closeModal();toast('FIELD SETTINGS APPLIED')}}
+function inventory(){openModal('FIELD INVENTORY',`<div class="characterGrid"><div class="charCard"><b>Salvaged components</b><small>Scrap · ${world.scrap}<br>Used for mission access and Maya’s field repairs.</small></div><div class="charCard"><b>Rations</b><small>Food · ${world.rations}<br>Supplies recovered from caches and helpful survivors.</small></div><div class="charCard"><b>Supply credits</b><small>Credits · ${world.coins}<br>Earned by completing campaign objectives.</small></div><div class="charCard"><b>Survivor</b><small>${people[world.active].name} · ${people[world.active].skill}</small></div></div><button id="useRation" class="btn primary wide" style="margin-top:14px">USE RATION · RESTORE 18 VITALITY</button>`);$('useRation').onclick=()=>{if(world.rations>0&&world.health<100){world.rations--;world.health=Math.min(100,world.health+18);renderHud();inventory()}else toast(world.rations?'VITALITY IS ALREADY FULL':'NO RATIONS IN PACK')}}
+function openMap(){openModal('REGION MAP',`<div style="background:#293730;border:1px solid var(--line);padding:14px;color:#dce7d7"><canvas id="largeMap" width="520" height="380" style="width:100%;height:auto"></canvas></div><p style="color:#aeb9ad;font-size:11px">Asteria region · ${Math.round(dist(world.x,world.z,km()?.x||0,km()?.z||0))}m from the active objective. Markers show camps, roads, supply caches and your current destination.</p>`);drawMap($('largeMap'),true)}
+function drawMap(c,large=false){if(!c)return;const x=c.getContext('2d'),w=c.width,h=c.height,s=Math.min(w,h)/460;x.clearRect(0,0,w,h);x.fillStyle='#28372f';x.fillRect(0,0,w,h);x.strokeStyle='#606759';x.lineWidth=Math.max(3,8*s);x.beginPath();x.moveTo(w/2,0);x.lineTo(w/2,h);x.moveTo(0,h/2);x.lineTo(w,h/2);x.stroke();x.strokeStyle='#8c8a6c';x.lineWidth=2*s;x.beginPath();x.moveTo(w*.1,h*.7);x.lineTo(w*.7,h*.35);x.lineTo(w*.9,h*.2);x.stroke();
+ const px=w/2+world.x*s,pz=h/2+world.z*s;let tar=activeTarget();x.fillStyle='#d8f28b';x.beginPath();x.arc(w/2+tar.x*s,h/2+tar.z*s,large?6:4,0,7);x.fill();for(let n of npcs){x.fillStyle='#d4a875';x.fillRect(w/2+n.x*s-2,h/2+n.z*s-2,4,4)}for(let v of vehicles){x.fillStyle='#85a7b2';x.fillRect(w/2+v.x*s-2,h/2+v.z*s-2,4,4)}x.fillStyle='#fff';x.beginPath();x.arc(px,pz,large?6:4,0,7);x.fill();x.strokeStyle='#fff';x.beginPath();x.moveTo(px,pz);x.lineTo(px+Math.sin(world.yaw)*12*s,pz+Math.cos(world.yaw)*12*s);x.stroke()}
+function render3d(dt){if(!using3d)return;const daylight=clamp(.25+.75*Math.sin((world.time/24)*Math.PI*2-Math.PI/2),.12,1);if(sunLight)sunLight.intensity=daylight*1.35;if(hemiLight)hemiLight.intensity=.55+daylight*.8;const sky=world.weather==='FOG'?0x89958e:world.weather==='STORM'?0x536165:daylight<.32?0x293d41:0x9aa9a1;scene.background.set(sky);scene.fog.color.copy(scene.background);scene.fog.near=world.weather==='FOG'?20:65;scene.fog.far=world.weather==='FOG'?150:300;
+ if(world.driving){const v=vehicles[world.vehicle],g=vehicleObjects[world.vehicle].group;g.position.set(world.x,0,world.z);g.rotation.y=world.yaw}
+ else{player3.position.set(world.x,world.y,world.z);player3.rotation.y=world.yaw;const moving=keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD,phase=performance.now()*.012*(keys.ShiftLeft||keys.ShiftRight?1.7:1);for(const l of player3.userData.limbs){l.leg.rotation.x=moving?Math.sin(phase+l.s*Math.PI)*.45:0;l.arm.rotation.x=moving?Math.sin(phase+l.s*Math.PI+Math.PI)*.28:Math.sin(performance.now()*.001+l.s)*.025}}
+ marker3.position.set(km()?.x||0,2+Math.sin(performance.now()*.003)*.6,km()?.z||0);camera.position.set(world.x+Math.sin(world.camYaw)*10,world.y+5.4,world.z+Math.cos(world.camYaw)*10);camera.lookAt(world.x,1.2,world.z);
+ if(world.weather==='RAIN'||world.weather==='STORM'){if(!window._rain){window._rain=new THREE.Group();for(let i=0;i<120;i++){let r=new THREE.Mesh(new THREE.BoxGeometry(.025,rand(.3,.7),.025),mat(0xa6c8cf));r.position.set(rand(-26,26),rand(1,20),rand(-26,26));window._rain.add(r)}scene.add(window._rain)}window._rain.position.set(world.x,0,world.z);window._rain.visible=true}else if(window._rain)window._rain.visible=false;
+ renderer.render(scene,camera)}
+function render2d(){if(!ctx)return;let w=innerWidth,h=innerHeight;ctx.clearRect(0,0,w,h);let night=world.time<6||world.time>19;ctx.fillStyle=world.weather==='STORM'?'#465350':night?'#263b3b':'#879989';ctx.fillRect(0,0,w,h);let scale=Math.min(w,h)/36;ctx.save();ctx.translate(w/2-world.x*scale,h/2-world.z*scale);
+ ctx.fillStyle='#536157';ctx.fillRect(-240,-240,480,480);ctx.strokeStyle='#73766a';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-230,0);ctx.lineTo(230,0);ctx.moveTo(0,-230);ctx.lineTo(0,230);ctx.stroke();ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-200,-140);ctx.lineTo(-60,-80);ctx.lineTo(90,40);ctx.lineTo(190,130);ctx.stroke();
+ for(let b of blocks){if(b.kind==='tree'){ctx.fillStyle='#40533d';ctx.beginPath();ctx.arc(b.x,b.z,2.3,0,7);ctx.fill()}else{ctx.fillStyle=b.color;ctx.fillRect(b.x-b.w/2,b.z-b.h/2,b.w,b.h)}}
+ for(let n of npcs){ctx.fillStyle='#d0ad72';ctx.beginPath();ctx.arc(n.x,n.z,1.3,0,7);ctx.fill()}
+ for(let v of vehicles){ctx.fillStyle='#9db9ac';ctx.fillRect(v.x-1,v.z-2,2,4)}
+ for(let p of points)if(!p.got){ctx.fillStyle=p.type==='ration'?'#c98753':'#e1ce85';ctx.beginPath();ctx.arc(p.x,p.z,.8,0,7);ctx.fill()}
+ let t=activeTarget();if(t){ctx.strokeStyle='#d8f28b';ctx.lineWidth=.4;ctx.beginPath();ctx.arc(t.x,t.z,2.2+Math.sin(performance.now()*.004)*.4,0,7);ctx.stroke()}
+ ctx.fillStyle='#e7e8d2';ctx.beginPath();ctx.arc(world.x,world.z,1.2,0,7);ctx.fill();ctx.restore();
+ let gr=ctx.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#0002');gr.addColorStop(1,'#0005');ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
+ if(world.weather==='FOG'){ctx.fillStyle='#d4ddd966';ctx.fillRect(0,0,w,h)}if(world.weather==='RAIN'||world.weather==='STORM'){ctx.strokeStyle='#c2dfdf55';for(let i=0;i<55;i++){let x=(i*89+performance.now()*.2)%w,y=(i*137+performance.now()*.6)%h;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3,y+12);ctx.stroke()}}}
+let last=performance.now(),saveTicker=0;
+function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(world.running&&!world.paused){step(dt);if(using3d)render3d(dt);else render2d();drawMap($('map'));saveTicker+=dt;if(saveTicker>12){saveTicker=0;save()}}requestAnimationFrame(loop)}
+function step(dt){world.time=(world.time+dt*.035)%24;let moveX=(keys.KeyD?1:0)-(keys.KeyA?1:0),moveZ=(keys.KeyS?1:0)-(keys.KeyW?1:0);
+ const sp=world.driving?vehicles[world.vehicle].speed:people[world.active].speed,fast=keys.ShiftLeft||keys.ShiftRight,canRun=fast&&world.stamina>0&&!world.driving;let mag=Math.hypot(moveX,moveZ);if(mag){moveX/=mag;moveZ/=mag;if(world.driving){const v=vehicles[world.vehicle];world.yaw+=moveX*dt*v.turn*.7;const throttle=-moveZ;world.x=clamp(world.x+Math.sin(world.yaw)*sp*dt*throttle,-220,220);world.z=clamp(world.z+Math.cos(world.yaw)*sp*dt*throttle,-220,220)}else{world.yaw=Math.atan2(moveX,moveZ);const speed=sp*(canRun?1.55:1)*dt,rx=moveX*Math.cos(world.camYaw)+moveZ*Math.sin(world.camYaw),rz=moveZ*Math.cos(world.camYaw)-moveX*Math.sin(world.camYaw);world.x=clamp(world.x+rx*speed,-220,220);world.z=clamp(world.z+rz*speed,-220,220);world.stamina=clamp(world.stamina-(canRun?20:3)*dt,0,100)}}else{world.stamina=clamp(world.stamina+16*people[world.active].stamina*dt,0,100)}
+ // Simple solid collisions keep the survivor out of dense buildings and trees.
+ for(const b of blocks){if(b.kind==='tree')continue;let dx=world.x-b.x,dz=world.z-b.z,rr=b.r+1.1;if(Math.abs(dx)<b.w/2+1&&Math.abs(dz)<b.h/2+1){if(Math.abs(dx)>Math.abs(dz))world.x=b.x+Math.sign(dx||1)*(b.w/2+1.2);else world.z=b.z+Math.sign(dz||1)*(b.h/2+1.2)}}
+ const tod=world.time,hour=Math.floor(tod),mins=Math.floor((tod-hour)*60);$('clockLabel').textContent=String(hour).padStart(2,'0')+':'+String(mins).padStart(2,'0')+' · '+(hour<6||hour>19?'NIGHT':hour<11?'MORNING':hour<17?'DAY':'EVENING');
+ $('zoneLabel').textContent=world.x>70?'DRY BASIN':world.x<-70?'PINE OUTSKIRTS':world.z>70?'OLD QUARRY':'ASTERIA OUTER DISTRICT';
+ let act=nearThing();$('hint').textContent=act?'[ E ] '+act.label+' · [F] '+people[world.active].ability:'WASD MOVE · SHIFT SPRINT · E INTERACT · C SWITCH · F ABILITY · I INVENTORY · ESC MENU';
+ if(using3d){for(const n of npcs){n.group.rotation.y=Math.sin(now*.0005+n.x)*.22}if(world.driving){player3.visible=false;vehicleObjects.forEach((v,i)=>v.group.visible=i!==world.vehicle)}else{player3.visible=true;vehicleObjects.forEach(v=>v.group.visible=true)}}
+ renderHud()}
+function start(reset=false){if(reset){world.x=0;world.z=0;world.health=100;world.stamina=100;world.scrap=0;world.rations=0;world.coins=0;world.active=0;world.mission=0;world.time=8.33;world.driving=false;world.vehicle=-1;points.forEach(p=>{p.got=false;if(p.mesh)p.mesh.visible=true});missionData.forEach(m=>m.done=false);hasSave=false;save()}
+ $('menu').classList.add('hidden');$('compat').classList.add('hidden');$('hud').classList.remove('hidden');world.running=true;world.paused=false;renderHud();if(using3d)updatePlayerModel();if(reset)openModal('CHAPTER 01 · THE LOST SIGNAL','<p style="color:#b8c5b7">The evacuation sirens stopped three days ago. A broken relay is still sending one repeating coordinate from the edge of Asteria. Find the signal source, then decide who is still out there.</p><p style="color:#d8f28b">OBJECTIVE · REACH SIGNAL HILL</p><button class="btn primary wide" onclick="window.closeModal()">BEGIN EXPEDITION</button>');else toast('WELCOME BACK, SURVIVOR')}
+let audioOn=false,audioCtx=null;function tone(f,d){if(!audioOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f;g.gain.value=.035;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.stop(audioCtx.currentTime+d)}catch(e){console.warn('Audio unavailable',e)}}
+function menu(){world.running=false;world.paused=true;$('hud').classList.add('hidden');$('menu').classList.remove('hidden');if(using3d){renderer.render(scene,camera)}}
+function pause(){if($('modal').classList.contains('hidden')){openModal('PAUSED',`<p style="color:#b7c2b5">Your progress is saved automatically. The journey is waiting.</p><button id="resume" class="btn primary wide">RESUME JOURNEY</button><button id="saveExit" class="btn wide" style="margin-top:8px">SAVE & RETURN TO TITLE</button>`);$('resume').onclick=closeModal;$('saveExit').onclick=()=>{save();closeModal();menu()}}}
+$('newGame').onclick=()=>start(true);$('continueGame').onclick=()=>{if(!hasSave)toast('NO SAVED JOURNEY YET');else start(false)};$('charOpen').onclick=showCharacters;$('settingsOpen').onclick=showSettings;$('missionsOpen').onclick=()=>openModal('CAMPAIGN · 15 MISSIONS',missionsHtml());$('creditsOpen').onclick=()=>openModal('FIELD NOTES',`<p style="color:#bdc8bb">An original low-poly open-world survival adventure built as a single HTML file.</p><p style="color:#bdc8bb"><b>Controls:</b> WASD move · Shift sprint · Space jump · E interact / drive · C change survivor · F use ability · I inventory · M region map · Esc pause. Drag the mouse to orbit the camera.</p><p style="color:#bdc8bb">World, characters, story and missions are original. Three.js is loaded from jsDelivr; offline or unsupported devices switch to the lightweight map-rendered mode.</p><p style="color:#bdc8bb"><b>Run locally:</b> from the repository folder run <code>python3 -m http.server 8000</code>, then visit <code>http://localhost:8000</code>.</p><div class="eyebrow">ASTERIA REGION · STAY WITH THE SIGNAL</div>`);
+$('modalClose').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});$('compatContinue').onclick=()=>{$('compat').classList.add('hidden');start(false)};
+window.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='Escape'){if(!$('modal').classList.contains('hidden'))closeModal();else if(world.running)pause();else menu()}if(e.code==='KeyE'&&world.running&&!world.paused)interact();if(e.code==='KeyC'&&world.running&&!world.paused){world.active=(world.active+1)%5;updatePlayerModel();renderHud();toast(people[world.active].name+' JOINS THE FIELD')}if(e.code==='KeyF'&&world.running&&!world.paused)useAbility();if(e.code==='KeyI'&&world.running&&!world.paused)inventory();if(e.code==='KeyM'&&world.running&&!world.paused)openMap();if((e.code==='Space'||e.code==='KeyJ')&&world.running&&!world.paused&&!world.driving){world.y=1.6;setTimeout(()=>world.y=0,430)}});
+window.addEventListener('keyup',e=>keys[e.code]=false);let drag=null;canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(drag&&world.running&&!world.paused){world.camYaw+= (e.clientX-drag.x)*.004;drag={x:e.clientX,y:e.clientY}}});canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('wheel',e=>{if(camera){camera.position.y=clamp(camera.position.y+e.deltaY*.008,3.5,12)}});
+window.addEventListener('resize',resize);
+(async()=>{await init3d();if(!using3d&&hasSave){$('compat').classList.remove('hidden')}else if(!using3d){$('compat').classList.remove('hidden')}requestAnimationFrame(loop)})();
+})();
+</script>
 </body>
 </html>
